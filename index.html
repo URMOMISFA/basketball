@@ -3,1033 +3,1126 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HOOP TYCOON — Basketball Empire Clicker</title>
+<title>HOOP TYCOON: MAXIMUM DEPTH</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0805;
-    --card: rgba(28, 20, 12, 0.72);
-    --card-border: rgba(255, 140, 66, 0.15);
-    --orange: #ff6b1a;
-    --orange-bright: #ff8c42;
-    --green: #00e676;
-    --green-glow: #00ff88;
-    --pink: #ff2e93;
-    --red: #ff4060;
-    --text: #fff8e7;
+    --bg: #05080f; --card: rgba(15, 23, 42, 0.85); --border: rgba(249, 115, 22, 0.2);
+    --orange: #f97316; --green: #22c55e; --red: #ef4444; --blue: #3b82f6; --purple: #a855f7;
+    --text: #f8fafc; --accent: var(--orange);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
   body {
-    font-family: 'Outfit', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-    background-image:
-      radial-gradient(ellipse 80% 60% at top, rgba(255, 107, 26, 0.12), transparent 70%),
-      radial-gradient(ellipse 60% 50% at bottom right, rgba(255, 46, 147, 0.08), transparent 70%),
-      radial-gradient(ellipse 60% 50% at bottom left, rgba(0, 230, 118, 0.05), transparent 70%);
-    background-attachment: fixed;
+    font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    background-image: radial-gradient(ellipse at top, rgba(249, 115, 22, 0.1), transparent 60%), radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.1), transparent 60%);
+    transition: background-color 2s;
   }
-  .font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.04em; }
-  .court-bg {
-    background-image:
-      linear-gradient(rgba(255, 107, 26, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 107, 26, 0.04) 1px, transparent 1px);
-    background-size: 60px 60px;
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--card-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 16px;
-  }
-  .ball-container {
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    transition: transform 0.08s ease-out;
-    position: relative;
-    display: inline-block;
-  }
-  .ball-container:hover .ball-glow { opacity: 1; transform: scale(1.05); }
-  .ball-glow {
-    position: absolute; inset: -25%;
-    background: radial-gradient(circle, var(--orange-bright), transparent 60%);
-    filter: blur(45px);
-    opacity: 0.55;
-    transition: all 0.3s;
-    pointer-events: none;
-    z-index: -1;
-    border-radius: 50%;
-  }
-  .ball-stage-0 .ball-glow { background: radial-gradient(circle, #ff8c42, transparent 60%); }
-  .ball-stage-1 .ball-glow { background: radial-gradient(circle, #ffb84d, transparent 60%); opacity: 0.7; }
-  .ball-stage-2 .ball-glow { background: radial-gradient(circle, #00e676, transparent 60%); }
-  .ball-stage-3 .ball-glow { background: radial-gradient(circle, #ffd700, transparent 60%); opacity: 0.8; }
-  .ball-stage-4 .ball-glow { background: radial-gradient(circle, #ff2e93, transparent 60%); }
-  .ball-stage-5 .ball-glow { background: radial-gradient(circle, #c050ff, transparent 60%); }
-  .ball-stage-6 .ball-glow {
-    background: conic-gradient(from 0deg, #ff6b1a, #ffd700, #00e676, #00bfff, #ff2e93, #ff6b1a);
-    filter: blur(45px);
-    animation: rotate-glow 4s linear infinite;
-  }
-  @keyframes rotate-glow { to { transform: rotate(360deg); } }
-  .ball-container.auto-active::after {
-    content: '';
-    position: absolute; inset: -8%;
-    border-radius: 50%;
-    border: 2px dashed rgba(0, 230, 118, 0.35);
-    animation: spin 6s linear infinite;
-    pointer-events: none;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @keyframes float-money {
-    0% { transform: translateY(0) scale(0.6); opacity: 0; }
-    15% { opacity: 1; transform: translateY(-15px) scale(1.15); }
-    100% { transform: translateY(-130px) scale(1); opacity: 0; }
-  }
-  .floating-money {
-    position: absolute;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 32px;
-    font-weight: bold;
-    color: var(--green-glow);
-    text-shadow: 0 0 12px var(--green), 0 2px 4px rgba(0,0,0,0.5);
-    pointer-events: none;
-    animation: float-money 1.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    z-index: 100;
-    white-space: nowrap;
-  }
-  @keyframes particle-fly {
-    0% { transform: translate(0, 0) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
-  }
-  .particle {
-    position: absolute;
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    pointer-events: none;
-    animation: particle-fly 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    box-shadow: 0 0 6px currentColor;
-  }
-  @keyframes pulse-ring {
-    0% { transform: scale(1); opacity: 0.7; }
-    100% { transform: scale(1.6); opacity: 0; }
-  }
-  .pulse-ring {
-    position: absolute; inset: 0;
-    border-radius: 50%;
-    border: 3px solid currentColor;
-    animation: pulse-ring 0.7s ease-out forwards;
-    pointer-events: none;
-  }
-  .upgrade-btn {
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
-    text-align: left;
-    width: 100%;
-    cursor: pointer;
-  }
-  .upgrade-btn::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: linear-gradient(110deg, transparent 30%, rgba(255, 140, 66, 0.15) 50%, transparent 70%);
-    transform: translateX(-100%);
-    transition: transform 0.6s;
-    pointer-events: none;
-  }
-  .upgrade-btn:hover:not(:disabled)::before { transform: translateX(100%); }
-  .upgrade-btn:hover:not(:disabled) {
-    border-color: rgba(255, 140, 66, 0.6);
-    transform: translateY(-1px);
-    background: rgba(40, 28, 16, 0.7);
-  }
-  .upgrade-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .upgrade-btn.affordable { border-color: rgba(0, 230, 118, 0.4); }
-  .upgrade-btn.affordable:hover:not(:disabled) {
-    border-color: rgba(0, 230, 118, 0.8);
-    box-shadow: 0 0 20px rgba(0, 230, 118, 0.15);
-  }
-  .stock-card { transition: all 0.2s; }
-  .stock-card:hover { border-color: rgba(255, 140, 66, 0.4); }
-  .tab-btn {
-    position: relative;
-    transition: all 0.2s;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: rgba(255, 248, 231, 0.4);
-  }
-  .tab-btn.active { color: var(--orange-bright); }
-  .tab-btn.active::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; left: 0; right: 0;
-    height: 2px;
-    background: var(--orange);
-    box-shadow: 0 0 12px var(--orange);
-  }
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255, 140, 66, 0.3); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 140, 66, 0.5); }
-  @keyframes toast-in { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-  @keyframes toast-out { to { transform: translateX(120%); opacity: 0; } }
-  .toast { animation: toast-in 0.4s cubic-bezier(0.25, 1.5, 0.5, 1) forwards, toast-out 0.4s ease-in 3.6s forwards; }
-  .money-text {
-    background: linear-gradient(135deg, #00ff88 0%, #80ffb0 50%, #00e676 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 12px rgba(0, 230, 118, 0.4));
-  }
-  @keyframes evolve-pulse {
-    0%, 100% { box-shadow: 0 0 25px rgba(255, 107, 26, 0.6), 0 0 50px rgba(255, 46, 147, 0.3); transform: scale(1); }
-    50% { box-shadow: 0 0 35px rgba(255, 107, 26, 0.9), 0 0 70px rgba(255, 46, 147, 0.6); transform: scale(1.03); }
-  }
-  .evolve-btn {
-    background: linear-gradient(135deg, #ff6b1a 0%, #ff2e93 50%, #ff6b1a 100%);
-    background-size: 200% 200%;
-    animation: evolve-pulse 1.5s ease-in-out infinite, gradient-shift 3s ease infinite;
-  }
-  @keyframes gradient-shift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-  @keyframes ball-idle {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  .ball-idle { animation: ball-idle 3s ease-in-out infinite; }
+  body.day-cycle { background-color: #0f172a; }
+  body.night-cycle { background-color: #05080f; }
+  .font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
+  .card { background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(12px); border-radius: 12px; }
+  .tab-btn { transition: all 0.2s; border-bottom: 2px solid transparent; color: #94a3b8; }
+  .tab-btn.active { color: var(--accent); border-color: var(--accent); }
+  .ball-container { cursor: pointer; transition: transform 0.05s; user-select: none; position: relative; }
+  .ball-container:hover .ball-glow { opacity: 0.9; transform: scale(1.1); }
+  .ball-glow { position: absolute; inset: -20%; background: radial-gradient(circle, var(--accent), transparent 60%); filter: blur(40px); opacity: 0.6; transition: all 0.3s; z-index: -1; border-radius: 50%; }
+  @keyframes float-up { 0% { transform: translateY(0) scale(0.8); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-100px) scale(1.2); opacity: 0; } }
+  .float-txt { position: absolute; font-family: 'Bebas Neue'; font-size: 28px; pointer-events: none; animation: float-up 1s ease-out forwards; text-shadow: 0 0 10px currentColor; font-weight: bold; z-index: 50; }
+  @keyframes particle-fly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+  .particle { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none; animation: particle-fly 0.8s ease-out forwards; z-index: 50; }
+  .btn { transition: all 0.2s; cursor: pointer; border: 1px solid var(--border); background: rgba(0,0,0,0.3); }
+  .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(249, 115, 22, 0.1); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-affordable { border-color: var(--green); color: var(--green); }
+  .btn-affordable:hover:not(:disabled) { background: rgba(34, 197, 94, 0.1); border-color: var(--green); }
+  .btn-prestige { background: linear-gradient(135deg, #a855f7, #f97316); color: white; border: none; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); } ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+  .fever-bar { background: linear-gradient(90deg, #f97316, #ef4444, #a855f7); transition: width 0.1s; }
+  .golden-ball { position: absolute; width: 40px; height: 40px; background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04); border-radius: 50%; cursor: pointer; box-shadow: 0 0 20px #fde047; animation: float-up 3s linear forwards; z-index: 100; }
+  .theme-blue { --accent: #3b82f6; --border: rgba(59, 130, 246, 0.2); }
+  .theme-green { --accent: #22c55e; --border: rgba(34, 197, 94, 0.2); }
+  .theme-purple { --accent: #a855f7; --border: rgba(168, 85, 247, 0.2); }
+  body.reduced-motion * { animation: none !important; transition: none !important; }
+  body.high-contrast { --card: rgba(0, 0, 0, 1); --text: #ffffff; }
 </style>
 </head>
-<body class="court-bg">
+<body>
 
-<header class="border-b border-orange-900/30 backdrop-blur-md bg-black/40 sticky top-0 z-40">
-  <div class="max-w-[1600px] mx-auto px-4 md:px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+<header class="border-b border-slate-800 backdrop-blur-md bg-black/40 sticky top-0 z-50 p-3">
+  <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-4 flex-wrap">
     <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-full bg-gradient-to-br from-orange-400 to-orange-700 flex items-center justify-center shadow-lg shadow-orange-900/50">
-        <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#1a0a00" stroke-width="1.8" stroke-linecap="round">
-          <circle cx="12" cy="12" r="9.5"/>
-          <line x1="2.5" y1="12" x2="21.5" y2="12"/>
-          <path d="M 12 2.5 Q 12 12 12 21.5"/>
-          <path d="M 5 5 Q 12 12 5 19"/>
-          <path d="M 19 5 Q 12 12 19 19"/>
-        </svg>
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-700 flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M 12 2.5 Q 12 12 12 21.5"/><path d="M 5 5 Q 12 12 5 19"/><path d="M 19 5 Q 12 12 19 19"/></svg>
       </div>
-      <div>
-        <h1 class="font-display text-3xl md:text-4xl leading-none">HOOP TYCOON</h1>
-        <p class="text-[10px] md:text-xs text-orange-300/60 tracking-[0.3em] uppercase">Click · Evolve · Dominate</p>
-      </div>
+      <h1 class="font-display text-2xl md:text-3xl">HOOP TYCOON: MAXIMUM DEPTH</h1>
     </div>
-    <div class="flex items-center gap-4 md:gap-6 flex-wrap">
-      <div class="text-right">
-        <div class="text-[10px] text-orange-300/60 uppercase tracking-[0.2em]">Balance</div>
-        <div class="font-display text-3xl md:text-4xl money-text leading-none" id="moneyDisplay">$0</div>
-      </div>
-      <div class="hidden sm:block text-right border-l border-orange-900/30 pl-4 md:pl-6">
-        <div class="text-[10px] text-orange-300/60 uppercase tracking-[0.2em]">Per Click</div>
-        <div class="font-display text-2xl text-orange-300 leading-none" id="perClickDisplay">$1</div>
-      </div>
-      <div class="hidden sm:block text-right border-l border-orange-900/30 pl-4 md:pl-6">
-        <div class="text-[10px] text-orange-300/60 uppercase tracking-[0.2em]">Per Second</div>
-        <div class="font-display text-2xl text-green-400 leading-none" id="perSecondDisplay">$0</div>
-      </div>
-      <button id="resetBtn" class="text-xs text-red-400/50 hover:text-red-400 border border-red-900/30 hover:border-red-500/50 px-3 py-1.5 rounded-lg transition">Reset</button>
+    <div class="flex items-center gap-4 md:gap-6 text-right flex-wrap">
+      <div><div class="text-[10px] text-slate-500 uppercase">Balance</div><div class="font-display text-2xl md:text-3xl text-green-400" id="moneyDisplay">$0</div></div>
+      <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">Per Sec</div><div class="font-display text-2xl text-orange-400" id="cpsDisplay">$0</div></div>
+      <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">Legacy</div><div class="font-display text-2xl text-purple-400" id="legacyDisplay">0</div></div>
+      <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">League</div><div class="font-display text-2xl text-blue-400" id="leagueDisplay">High School</div></div>
     </div>
   </div>
 </header>
 
-<main class="max-w-[1600px] mx-auto px-4 md:px-6 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-[280px_1fr_400px] gap-5">
-  
-  <section class="card p-5 md:p-8 flex flex-col items-center justify-center min-h-[480px] relative overflow-hidden lg:order-2">
-    <div class="absolute inset-0 opacity-25 pointer-events-none">
-      <svg viewBox="0 0 400 400" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
-        <rect x="40" y="40" width="320" height="320" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-        <rect x="120" y="40" width="160" height="60" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-        <rect x="120" y="300" width="160" height="60" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-        <circle cx="200" cy="200" r="50" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-        <circle cx="200" cy="200" r="10" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-        <line x1="40" y1="200" x2="360" y2="200" stroke="#ff6b1a" stroke-width="1.5" stroke-dasharray="4 4"/>
-        <path d="M 40 140 Q 100 200 40 260" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-        <path d="M 360 140 Q 300 200 360 260" fill="none" stroke="#ff6b1a" stroke-width="1.5"/>
-      </svg>
-    </div>
-    <div class="relative z-10 text-center w-full">
-      <div class="text-[10px] uppercase tracking-[0.4em] text-orange-300/60 mb-2">Click the Ball</div>
-      <div id="ballContainer" class="ball-container ball-stage-0 ball-idle my-6 md:my-10">
-        <div class="ball-glow"></div>
-        <svg viewBox="0 0 200 200" class="w-56 h-56 md:w-72 md:h-72 drop-shadow-2xl" id="ballSvg">
-          <defs>
-            <radialGradient id="ballGrad" cx="35%" cy="32%" r="75%">
-              <stop offset="0%" stop-color="#ffb375"/>
-              <stop offset="30%" stop-color="#ff8c42"/>
-              <stop offset="70%" stop-color="#e85a0c"/>
-              <stop offset="100%" stop-color="#7a2e00"/>
-            </radialGradient>
-            <radialGradient id="ballShine" cx="32%" cy="26%" r="22%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
-              <stop offset="60%" stop-color="rgba(255,255,255,0.1)"/>
-              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-            </radialGradient>
-          </defs>
-          <circle cx="100" cy="100" r="92" fill="url(#ballGrad)" stroke="#2a1000" stroke-width="2"/>
-          <g stroke="#2a1000" stroke-width="2.5" fill="none" stroke-linecap="round">
-            <line x1="8" y1="100" x2="192" y2="100"/>
-            <path d="M 100 8 Q 100 100 100 192"/>
-            <path d="M 32 26 Q 105 100 32 174"/>
-            <path d="M 168 26 Q 95 100 168 174"/>
-          </g>
-          <circle cx="100" cy="100" r="92" fill="url(#ballShine)"/>
-        </svg>
-      </div>
-      <div class="text-orange-300/60 text-sm">Each click earns <span class="text-green-400 font-bold" id="clickPowerDisplay">$1</span></div>
-      <button id="evolveBtn" class="hidden mt-6 px-8 py-3 evolve-btn text-white font-display text-xl tracking-[0.2em] rounded-lg">EVOLVE NOW</button>
-    </div>
-    <div id="floatLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-  </section>
-  
-  <aside class="space-y-4 lg:order-1">
-    <div class="card p-5">
-      <h2 class="font-display text-xl text-orange-300 tracking-wider mb-4">CAREER STATS</h2>
-      <div class="space-y-2.5 text-sm">
-        <div class="flex justify-between items-center">
-          <span class="text-orange-200/60">Total Clicks</span>
-          <span class="font-mono text-orange-100" id="totalClicks">0</span>
-        </div>
-        <div class="flex justify-between items-center">
-          <span class="text-orange-200/60">Total Earned</span>
-          <span class="font-mono text-orange-100" id="totalEarned">$0</span>
-        </div>
-        <div class="flex justify-between items-center border-t border-orange-900/20 pt-2.5">
-          <span class="text-orange-200/60">Cash on Hand</span>
-          <span class="font-mono text-orange-100" id="cashOnHand">$0</span>
-        </div>
-        <div class="flex justify-between items-center">
-          <span class="text-orange-200/60">Stock Value</span>
-          <span class="font-mono text-orange-100" id="stockValue">$0</span>
-        </div>
-        <div class="flex justify-between items-center border-t border-orange-900/20 pt-2.5">
-          <span class="text-orange-300 font-semibold">Net Worth</span>
-          <span class="font-mono text-green-400 font-bold" id="netWorth">$0</span>
-        </div>
-      </div>
-    </div>
-    
-    <div class="card p-5">
-      <h2 class="font-display text-xl text-orange-300 tracking-wider mb-3">BALL EVOLUTION</h2>
-      <div class="text-center mb-3">
-        <div class="text-[10px] uppercase tracking-[0.3em] text-orange-300/60 mb-1">Current Stage</div>
-        <div class="font-display text-2xl text-orange-100" id="ballStageName">Rookie Ball</div>
-        <div class="text-xs text-orange-300/60 mt-1">Click Power ×<span id="ballMult">1</span></div>
-      </div>
-      <div class="w-full bg-black/40 rounded-full h-2.5 overflow-hidden mb-2 border border-orange-900/30">
-        <div class="h-full bg-gradient-to-r from-orange-500 via-orange-400 to-yellow-400 transition-all duration-500" id="evolutionBar" style="width: 0%"></div>
-      </div>
-      <div class="text-xs text-center text-orange-300/60" id="evolutionHint">Earn $500 total to evolve</div>
-    </div>
-    
-    <div class="card p-5">
-      <h2 class="font-display text-xl text-orange-300 tracking-wider mb-3">MILESTONES</h2>
-      <div class="space-y-2 text-xs" id="milestonesList"></div>
-    </div>
-  </aside>
-  
-  <aside class="card p-5 flex flex-col lg:order-3" style="min-height: 600px;">
-    <div class="flex gap-6 border-b border-orange-900/30 mb-4">
-      <button class="tab-btn active font-display text-xl pb-3 px-1 tracking-wider" data-tab="upgrades">UPGRADES</button>
-      <button class="tab-btn font-display text-xl pb-3 px-1 tracking-wider" data-tab="stocks">STOCK MARKET</button>
-    </div>
-    <div id="upgradesTab" class="flex-1 overflow-y-auto pr-1 space-y-4" style="max-height: 70vh;">
-      <div>
-        <h3 class="font-display text-sm tracking-[0.25em] text-orange-300/80 mb-2">CLICK POWER</h3>
-        <div id="clickUpgradesList" class="space-y-2"></div>
-      </div>
-      <div>
-        <h3 class="font-display text-sm tracking-[0.25em] text-orange-300/80 mb-2 mt-5">AUTO CLICKERS</h3>
-        <div id="autoClickersList" class="space-y-2"></div>
-      </div>
-    </div>
-    <div id="stocksTab" class="flex-1 overflow-y-auto pr-1 hidden" style="max-height: 70vh;">
-      <div class="mb-3 p-3 bg-black/40 rounded-lg border border-orange-900/30">
-        <div class="flex justify-between items-center">
-          <div>
-            <div class="text-[10px] text-orange-300/60 uppercase tracking-[0.2em]">Market Status</div>
-            <span id="marketTrend" class="font-display text-xl text-orange-300">VOLATILE</span>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] text-orange-300/60 uppercase tracking-[0.2em]">Day</div>
-            <span class="font-display text-xl text-orange-100" id="marketTime">1</span>
-          </div>
-        </div>
-        <div class="mt-2 text-[11px] text-orange-300/50">Prices update every 3 seconds. Buy low, sell high.</div>
-      </div>
-      <div id="stocksList" class="space-y-2"></div>
-    </div>
-  </aside>
-</main>
+<div class="max-w-[1600px] mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-4">
+  <nav class="card p-2 flex lg:flex-col gap-1 overflow-x-auto sticky top-20 h-fit">
+    <button class="tab-btn active font-display text-lg px-3 py-2 text-left" data-tab="court">COURT</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="upgrades">UPGRADES</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="market">STOCK MARKET</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="rpg">RPG & TEAM</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="collection">COLLECTION</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="business">BUSINESS</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="missions">MISSIONS</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="prestige">PRESTIGE</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="minigame">MINIGAME</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="bank">ECONOMY</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="achievements">ACHIEVEMENTS</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="settings">SETTINGS</button>
+  </nav>
 
-<div id="toastContainer" class="fixed top-24 right-4 md:right-6 z-50 space-y-2 pointer-events-none max-w-xs"></div>
+  <main class="card p-4 min-h-[70vh]">
+    
+    <!-- COURT TAB -->
+    <div id="court-tab" class="tab-content">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Combo</div><div class="font-display text-3xl text-orange-400" id="comboDisplay">x1</div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Fever Mode</div><div class="font-display text-3xl text-red-400" id="feverDisplay">INACTIVE</div><div class="w-full bg-slate-800 h-2 rounded-full mt-1 overflow-hidden"><div class="fever-bar h-full" id="feverBar" style="width: 0%"></div></div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Crit Chance</div><div class="font-display text-3xl text-yellow-400" id="critDisplay">5% / x5</div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Momentum</div><div class="font-display text-3xl text-blue-400" id="momentumDisplay">0%</div></div>
+      </div>
+      <div class="flex flex-col items-center justify-center relative h-[50vh] overflow-hidden" id="courtArea">
+        <div id="ballContainer" class="ball-container my-4">
+          <div class="ball-glow"></div>
+          <svg viewBox="0 0 200 200" class="w-64 h-64 drop-shadow-2xl">
+            <defs><radialGradient id="ballGrad" cx="35%" cy="32%" r="75%"><stop offset="0%" stop-color="#ffb375"/><stop offset="40%" stop-color="#f97316"/><stop offset="100%" stop-color="#7a2e00"/></radialGradient></defs>
+            <circle cx="100" cy="100" r="92" fill="url(#ballGrad)" stroke="#2a1000" stroke-width="2"/>
+            <g stroke="#2a1000" stroke-width="2.5" fill="none"><line x1="8" y1="100" x2="192" y2="100"/><path d="M 100 8 Q 100 100 100 192"/><path d="M 32 26 Q 105 100 32 174"/><path d="M 168 26 Q 95 100 168 174"/></g>
+          </svg>
+        </div>
+        <div class="text-slate-400 text-sm">Click Power: <span class="text-green-400 font-bold" id="clickPowerDisplay">$1</span> | Hold to Charge (Simulated)</div>
+        <div id="floatLayer" class="absolute inset-0 pointer-events-none"></div>
+      </div>
+    </div>
+
+    <!-- UPGRADES TAB -->
+    <div id="upgrades-tab" class="tab-content hidden">
+      <div class="flex justify-between mb-4 flex-wrap gap-2">
+        <div class="flex gap-2">
+          <button class="btn px-4 py-2 rounded bulk-btn active" data-bulk="1">x1</button>
+          <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="10">x10</button>
+          <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="25">x25</button>
+          <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="100">x100</button>
+          <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="max">Max</button>
+        </div>
+        <input type="text" id="upgradeSearch" placeholder="Search upgrades..." class="bg-black/30 border border-slate-700 rounded px-3 py-2 text-sm w-full md:w-64">
+      </div>
+      <div class="flex items-center gap-2 mb-4">
+        <input type="checkbox" id="autoBuyToggle" class="w-4 h-4">
+        <label for="autoBuyToggle" class="text-sm text-slate-400">Enable Auto-Buy (Research Lab required)</label>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><h3 class="font-display text-xl text-orange-400 mb-2">CLICK POWER (15 Tiers)</h3><div id="clickUpgradesList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-2">AUTO & FACILITIES (15 Tiers)</h3><div id="autoUpgradesList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-2"></div></div>
+      </div>
+    </div>
+
+    <!-- MARKET TAB -->
+    <div id="market-tab" class="tab-content hidden">
+      <div class="flex justify-between items-center mb-4 p-3 bg-black/30 rounded flex-wrap gap-2">
+        <div><div class="text-xs text-slate-500">Market Status</div><div class="font-display text-2xl" id="marketTrend">VOLATILE</div></div>
+        <div><div class="text-xs text-slate-500">Portfolio Value</div><div class="font-display text-2xl text-green-400" id="portfolioValue">$0</div></div>
+        <div class="flex gap-2">
+          <button class="btn px-3 py-1 rounded text-sm" id="autoTradeBtn">Auto-Trade: OFF</button>
+        </div>
+      </div>
+      <div id="stocksList" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto pr-2"></div>
+    </div>
+
+    <!-- RPG & TEAM TAB -->
+    <div id="rpg-tab" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <h3 class="font-display text-xl text-orange-400 mb-3">SKILL TREE (3 Branches)</h3>
+          <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="skillTreeList"></div>
+        </div>
+        <div>
+          <h3 class="font-display text-xl text-orange-400 mb-3">TEAM ROSTER (10 Tiers)</h3>
+          <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="rosterList"></div>
+        </div>
+        <div>
+          <h3 class="font-display text-xl text-orange-400 mb-3">COACHES (7 Tiers)</h3>
+          <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="coachList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLECTION TAB -->
+    <div id="collection-tab" class="tab-content hidden">
+      <div class="text-center mb-6 p-4 bg-black/30 rounded">
+        <h3 class="font-display text-2xl text-purple-400">BALL GACHA (15 Rarities)</h3>
+        <p class="text-slate-400 text-sm mb-2">Roll for passive multipliers up to x1,000,000!</p>
+        <button id="gachaBtn" class="btn btn-affordable px-6 py-3 rounded font-bold">Roll ($1M)</button>
+        <div id="gachaResult" class="mt-3 font-display text-xl h-8"></div>
+      </div>
+      <h3 class="font-display text-xl text-orange-400 mb-3">OWNED BALLS & PETS</h3>
+      <div id="ballCollectionList" class="grid grid-cols-2 md:grid-cols-5 gap-2 max-h-[50vh] overflow-y-auto pr-2"></div>
+    </div>
+
+    <!-- BUSINESS TAB -->
+    <div id="business-tab" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-display text-xl text-orange-400 mb-3">SPONSORSHIPS (6 Tiers)</h3>
+          <div class="space-y-2" id="sponsorList"></div>
+        </div>
+        <div>
+          <h3 class="font-display text-xl text-orange-400 mb-3">FRANCHISES (8 Tiers)</h3>
+          <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="franchiseList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MISSIONS TAB -->
+    <div id="missions-tab" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">DAILY</h3><div id="dailyMissions" class="space-y-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">WEEKLY</h3><div id="weeklyMissions" class="space-y-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">STORY QUESTS</h3><div id="storyQuests" class="space-y-2"></div></div>
+      </div>
+    </div>
+
+    <!-- PRESTIGE TAB -->
+    <div id="prestige-tab" class="tab-content hidden">
+      <div class="text-center p-6 bg-black/30 rounded mb-4">
+        <h3 class="font-display text-3xl text-purple-400">HALL OF FAME</h3>
+        <p class="text-slate-400 text-sm mb-4">Reset progress for Legacy Points.</p>
+        <div class="font-display text-4xl text-yellow-400 mb-4" id="prestigeGain">Gain 0 LP</div>
+        <button id="prestigeBtn" class="btn btn-prestige px-8 py-3 rounded font-display text-xl">PRESTIGE NOW</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">LEGACY UPGRADES (10 Tiers)</h3><div id="legacyUpgradesList" class="space-y-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">RESEARCH LAB (10 Nodes)</h3><div id="researchList" class="space-y-2"></div></div>
+      </div>
+    </div>
+
+    <!-- MINIGAME TAB -->
+    <div id="minigame-tab" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="text-center p-4 bg-black/30 rounded">
+          <h3 class="font-display text-2xl text-orange-400">FREE THROW</h3>
+          <p class="text-slate-400 text-sm mb-4">Stop in green!</p>
+          <div class="relative w-full max-w-md h-12 bg-slate-800 rounded-full overflow-hidden mx-auto border border-slate-600 mb-4">
+            <div id="minigameMarker" class="absolute top-0 h-full w-4 bg-white"></div>
+            <div class="absolute top-0 h-full bg-green-600/50" style="left: 40%; width: 20%;"></div>
+          </div>
+          <button id="minigameStopBtn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">SHOOT!</button>
+          <div id="minigameResult" class="font-display text-2xl mt-4 h-8"></div>
+        </div>
+        <div class="text-center p-4 bg-black/30 rounded">
+          <h3 class="font-display text-2xl text-orange-400">3-POINT CONTEST</h3>
+          <p class="text-slate-400 text-sm mb-4">Rapid click training!</p>
+          <button id="threePointBtn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">START (10s)</button>
+          <div id="threePointResult" class="font-display text-2xl mt-4 h-8"></div>
+        </div>
+        <div class="text-center p-4 bg-black/30 rounded">
+          <h3 class="font-display text-2xl text-orange-400">DUNK CONTEST</h3>
+          <p class="text-slate-400 text-sm mb-4">Reaction game!</p>
+          <div id="dunkArea" class="w-full h-24 bg-slate-800 rounded mb-4 flex items-center justify-center text-slate-500">Wait for GREEN...</div>
+          <button id="dunkStartBtn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">START</button>
+          <div id="dunkResult" class="font-display text-2xl mt-4 h-8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ECONOMY TAB -->
+    <div id="bank-tab" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 bg-black/30 rounded">
+          <h3 class="font-display text-xl text-green-400 mb-2">BANKING</h3>
+          <p class="text-xs text-slate-400 mb-2">Deposit: Earn 5% interest per minute.</p>
+          <input type="number" id="depositAmt" placeholder="Amount" class="bg-black/30 border border-slate-700 rounded px-2 py-1 w-full mb-2 text-sm">
+          <button id="depositBtn" class="btn btn-affordable w-full py-1 rounded text-sm">Deposit</button>
+          <div class="text-xs text-slate-400 mt-2">Bank Balance: <span id="bankBalance">$0</span></div>
+        </div>
+        <div class="p-4 bg-black/30 rounded">
+          <h3 class="font-display text-xl text-red-400 mb-2">LOANS</h3>
+          <p class="text-xs text-slate-400 mb-2">Borrow money. CPS reduced by 50% until paid.</p>
+          <input type="number" id="loanAmt" placeholder="Amount" class="bg-black/30 border border-slate-700 rounded px-2 py-1 w-full mb-2 text-sm">
+          <button id="loanBtn" class="btn w-full py-1 rounded text-sm border-red-500 text-red-400">Take Loan</button>
+          <div class="text-xs text-slate-400 mt-2">Debt: <span id="loanBalance">$0</span></div>
+          <button id="repayBtn" class="btn btn-affordable w-full py-1 rounded text-sm mt-1">Repay</button>
+        </div>
+        <div class="p-4 bg-black/30 rounded">
+          <h3 class="font-display text-xl text-orange-400 mb-2">BOOSTERS (5 Tiers)</h3>
+          <div class="space-y-1">
+            <button id="boost2x" class="btn w-full py-1 rounded text-sm">2x Income (1m) - $1M</button>
+            <button id="boost5x" class="btn w-full py-1 rounded text-sm">5x Income (1m) - $10M</button>
+            <button id="boost10x" class="btn w-full py-1 rounded text-sm">10x Income (1m) - $100M</button>
+            <button id="boost100x" class="btn w-full py-1 rounded text-sm">100x Income (1m) - $1B</button>
+            <button id="boost1000x" class="btn w-full py-1 rounded text-sm">1000x Income (1m) - $1T</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS TAB -->
+    <div id="achievements-tab" class="tab-content hidden">
+      <div class="mb-4 p-3 bg-black/30 rounded flex justify-between">
+        <div><div class="text-xs text-slate-500">Unlocked</div><div class="font-display text-2xl text-green-400" id="achCount">0 / 300</div></div>
+        <div><div class="text-xs text-slate-500">Titles</div><div class="font-display text-xl text-orange-400" id="titleDisplay">The Rookie</div></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto pr-2" id="achievementsList"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="settings-tab" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-4 bg-black/30 rounded">
+          <h3 class="font-display text-xl text-orange-400 mb-3">ACCESSIBILITY & UI</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="highContrast" class="w-4 h-4"> High Contrast Mode</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="reducedMotion" class="w-4 h-4"> Reduced Motion</label>
+            <div class="flex items-center gap-2">UI Theme: 
+              <select id="themeSelect" class="bg-black/30 border border-slate-700 rounded px-2 py-1 text-sm">
+                <option value="">Orange (Default)</option>
+                <option value="theme-blue">Blue</option>
+                <option value="theme-green">Green</option>
+                <option value="theme-purple">Purple</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">Number Format: 
+              <select id="numFormat" class="bg-black/30 border border-slate-700 rounded px-2 py-1 text-sm">
+                <option value="short">Short (K, M, B)</option>
+                <option value="full">Full (1,000,000)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 bg-black/30 rounded">
+          <h3 class="font-display text-xl text-orange-400 mb-3">SAVE & AUDIO</h3>
+          <div class="space-y-2 text-sm">
+            <button id="exportSave" class="btn w-full py-2 rounded">Export Save (JSON)</button>
+            <button id="importSave" class="btn w-full py-2 rounded">Import Save</button>
+            <button id="hardReset" class="btn w-full py-2 rounded border-red-500 text-red-400">Hard Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toastContainer" class="fixed top-20 right-4 z-[100] space-y-2"></div>
 
 <script>
-// ============ DATA ============
-const STORAGE_KEY = 'hoopTycoonSave_v1';
-
-const BALL_STAGES = [
-  { name: 'Rookie Ball', cost: 0, clickMult: 1, color: '#ff8c42', accent: '#ffb375' },
-  { name: 'Pro Ball', cost: 500, clickMult: 2, color: '#ffb84d', accent: '#ffd700' },
-  { name: 'All-Star Ball', cost: 5000, clickMult: 4, color: '#00e676', accent: '#80ff80' },
-  { name: 'MVP Ball', cost: 50000, clickMult: 8, color: '#ffd700', accent: '#fff8a0' },
-  { name: 'Legendary Ball', cost: 500000, clickMult: 16, color: '#ff2e93', accent: '#ff80c0' },
-  { name: 'Cosmic Ball', cost: 5000000, clickMult: 32, color: '#c050ff', accent: '#e0a0ff' },
-  { name: 'Mythic Ball', cost: 50000000, clickMult: 64, color: 'rainbow', accent: 'rainbow' }
+// ============ DATA: EXPANDED DEPTH ============
+const U_CLICK = [
+  { id: 'grip', name: 'Better Grip', baseCost: 50, power: 1, mult: 1.5 },
+  { id: 'bigger', name: 'Bigger Ball', baseCost: 500, power: 5, mult: 1.55 },
+  { id: 'net', name: 'Pro Net', baseCost: 5000, power: 25, mult: 1.6 },
+  { id: 'diamond', name: 'Diamond Studs', baseCost: 50000, power: 150, mult: 1.7 },
+  { id: 'quantum', name: 'Quantum Bounce', baseCost: 5e5, power: 1000, mult: 1.8 },
+  { id: 'singularity', name: 'Singularity Dunk', baseCost: 5e6, power: 7500, mult: 1.9 },
+  { id: 'time', name: 'Time Warp Click', baseCost: 5e7, power: 50000, mult: 2.0 },
+  { id: 'antimatter', name: 'Antimatter Strike', baseCost: 5e8, power: 3e5, mult: 2.1 },
+  { id: 'cosmic', name: 'Cosmic Rebound', baseCost: 5e9, power: 2e6, mult: 2.2 },
+  { id: 'infinity', name: 'Infinity Layup', baseCost: 5e10, power: 1.5e7, mult: 2.3 },
+  { id: 'omnipotent', name: 'Omnipotent Shot', baseCost: 5e11, power: 1e8, mult: 2.4 },
+  { id: 'hyper', name: 'Hyper Dimensional', baseCost: 5e12, power: 7.5e8, mult: 2.5 },
+  { id: 'omega', name: 'Omega Slam', baseCost: 5e13, power: 5e9, mult: 2.6 },
+  { id: 'apex', name: 'Apex Velocity', baseCost: 5e14, power: 3.5e10, mult: 2.7 },
+  { id: 'zenith', name: 'Zenith Reality', baseCost: 5e15, power: 2.5e11, mult: 2.8 }
 ];
 
-const CLICK_UPGRADES = [
-  { id: 'grip', name: 'Better Grip', desc: '+1 per click', baseCost: 50, power: 1, costMult: 1.5 },
-  { id: 'bigger', name: 'Bigger Ball', desc: '+5 per click', baseCost: 500, power: 5, costMult: 1.55 },
-  { id: 'net', name: 'Pro Net', desc: '+25 per click', baseCost: 5000, power: 25, costMult: 1.6 },
-  { id: 'diamond', name: 'Diamond Studs', desc: '+150 per click', baseCost: 50000, power: 150, costMult: 1.7 },
-  { id: 'quantum', name: 'Quantum Bounce', desc: '+1000 per click', baseCost: 500000, power: 1000, costMult: 1.8 },
-  { id: 'singularity', name: 'Singularity Dunk', desc: '+7500 per click', baseCost: 5000000, power: 7500, costMult: 1.9 }
+const U_AUTO = [
+  { id: 'robot', name: 'Basketball Robot', baseCost: 100, cps: 1, mult: 1.15 },
+  { id: 'hoop', name: 'Auto Hoop', baseCost: 1500, cps: 5, mult: 1.15 },
+  { id: 'sweeper', name: 'Court Sweeper', baseCost: 15000, cps: 15, mult: 1.16 },
+  { id: 'machine', name: 'Ball Machine', baseCost: 150000, cps: 50, mult: 1.17 },
+  { id: 'coach', name: 'AI Coach', baseCost: 1500000, cps: 200, mult: 1.18 },
+  { id: 'league', name: 'Robo League', baseCost: 2e7, cps: 750, mult: 1.19 },
+  { id: 'planet', name: 'Planet Factory', baseCost: 5e8, cps: 5000, mult: 1.2 },
+  { id: 'galaxy', name: 'Galaxy Arena', baseCost: 5e9, cps: 35000, mult: 1.21 },
+  { id: 'universe', name: 'Universe League', baseCost: 5e10, cps: 250000, mult: 1.22 },
+  { id: 'multiverse', name: 'Multiverse Court', baseCost: 5e11, cps: 2e6, mult: 1.23 },
+  { id: 'omniverse', name: 'Omniverse Tournament', baseCost: 5e12, cps: 1.5e7, mult: 1.24 },
+  { id: 'dimension', name: 'Dimensional Rift', baseCost: 5e13, cps: 1e8, mult: 1.25 },
+  { id: 'reality', name: 'Reality Bender', baseCost: 5e14, cps: 7.5e8, mult: 1.26 },
+  { id: 'simulated', name: 'Simulated Cosmos', baseCost: 5e15, cps: 5e9, mult: 1.27 },
+  { id: 'absolute', name: 'Absolute Existence', baseCost: 5e16, cps: 3.5e10, mult: 1.28 }
 ];
 
-const AUTO_CLICKERS = [
-  { id: 'robot', name: 'Basketball Robot', desc: '1 click / sec', baseCost: 100, cps: 1, costMult: 1.15 },
-  { id: 'hoop', name: 'Auto Hoop', desc: '5 clicks / sec', baseCost: 1500, cps: 5, costMult: 1.15 },
-  { id: 'sweeper', name: 'Court Sweeper', desc: '15 clicks / sec', baseCost: 15000, cps: 15, costMult: 1.16 },
-  { id: 'machine', name: 'Ball Machine', desc: '50 clicks / sec', baseCost: 150000, cps: 50, costMult: 1.17 },
-  { id: 'coach', name: 'AI Coach', desc: '200 clicks / sec', baseCost: 1500000, cps: 200, costMult: 1.18 },
-  { id: 'league', name: 'Robo League', desc: '750 clicks / sec', baseCost: 20000000, cps: 750, costMult: 1.19 }
+const STOCKS = [
+  { sym: 'HOOP', name: 'Hoop Inc.', price: 50, vol: 0.04, trend: 0.001, div: 0 }, { sym: 'COURT', name: 'CourtSide Cap', price: 120, vol: 0.025, trend: 0.0008, div: 0 },
+  { sym: 'NET', name: 'NetWorth Corp', price: 25, vol: 0.07, trend: 0.0015, div: 0 }, { sym: 'SLAM', name: 'SlamDunk Hold', price: 300, vol: 0.03, trend: 0.0005, div: 0.01 },
+  { sym: '3PT', name: 'TripleDouble Tech', price: 75, vol: 0.06, trend: 0.0012, div: 0 }, { sym: 'BNCE', name: 'BounceBack Ind', price: 500, vol: 0.08, trend: -0.0003, div: 0 },
+  { id: 'DUNK', name: 'DunkCo', price: 1000, vol: 0.05, trend: 0.001, div: 0.02 }, { id: 'CRYPT', name: 'CryptoBall', price: 200, vol: 0.15, trend: 0, div: 0 },
+  { id: 'ETF1', name: 'Court Index ETF', price: 5000, vol: 0.02, trend: 0.0004, div: 0.015 }, { id: 'BOND', name: 'Govt Bonds', price: 10000, vol: 0.005, trend: 0.0001, div: 0.03 },
+  { id: 'TECH', name: 'HoloCourt Tech', price: 800, vol: 0.09, trend: 0.0014, div: 0 }, { id: 'SHOE', name: 'ShoeBrand Inc', price: 1500, vol: 0.04, trend: 0.0006, div: 0.01 },
+  { id: 'DRNK', name: 'SportsDrink Co', price: 400, vol: 0.05, trend: 0.0007, div: 0.012 }, { id: 'TV', name: 'SportsNet TV', price: 2500, vol: 0.03, trend: 0.0005, div: 0.018 },
+  { id: 'APPR', name: 'Apparel Brand', price: 600, vol: 0.06, trend: 0.0011, div: 0 }, { id: 'STAD', name: 'Stadium REIT', price: 8000, vol: 0.015, trend: 0.0003, div: 0.025 },
+  { id: 'NVRA', name: 'Neural Vra Inc', price: 3000, vol: 0.12, trend: 0.002, div: 0 }, { id: 'QNTM', name: 'Quantum Balls', price: 12000, vol: 0.10, trend: 0.0015, div: 0 },
+  { id: 'PLSM', name: 'Plasma Courts', price: 15000, vol: 0.11, trend: 0.0018, div: 0.005 }, { id: 'VOID', name: 'Void Holdings', price: 50000, vol: 0.18, trend: -0.0005, div: 0 }
 ];
 
-const STOCKS_INIT = [
-  { sym: 'HOOP', name: 'Hoop Inc.', price: 50, volatility: 0.04, trend: 0.001 },
-  { sym: 'COURT', name: 'CourtSide Capital', price: 120, volatility: 0.025, trend: 0.0008 },
-  { sym: 'NET', name: 'NetWorth Corp', price: 25, volatility: 0.07, trend: 0.0015 },
-  { sym: 'SLAM', name: 'SlamDunk Holdings', price: 300, volatility: 0.03, trend: 0.0005 },
-  { sym: '3PT', name: 'TripleDouble Tech', price: 75, volatility: 0.06, trend: 0.0012 },
-  { sym: 'BNCE', name: 'BounceBack Ind.', price: 500, volatility: 0.08, trend: -0.0003 }
+const SKILLS = [
+  { id: 'crit', name: 'Sharpshooter', desc: '+2% Crit Chance', cost: 2, max: 10, branch: 'Clicker' },
+  { id: 'combo', name: 'Hot Hand', desc: 'Combo timeout +100ms', cost: 3, max: 5, branch: 'Clicker' },
+  { id: 'click_mult', name: 'Power Hit', desc: '+10% Click Power', cost: 5, max: 20, branch: 'Clicker' },
+  { id: 'fever_speed', name: 'Heat Up', desc: '+20% Fever Gain', cost: 5, max: 10, branch: 'Clicker' },
+  { id: 'fever_dur', name: 'Stay Hot', desc: '+1s Fever Duration', cost: 8, max: 10, branch: 'Clicker' },
+  { id: 'cheap', name: 'Frugal Owner', desc: '-5% Upgrade Costs', cost: 5, max: 5, branch: 'Business' },
+  { id: 'cps_mult', name: 'Synergy', desc: '+10% Base CPS', cost: 5, max: 20, branch: 'Business' },
+  { id: 'start_money', name: 'Trust Fund', desc: 'Start w/ $1M after prestige', cost: 15, max: 1, branch: 'Business' },
+  { id: 'dividend', name: 'Insider Trading', desc: '+20% Stock Dividends', cost: 5, max: 10, branch: 'Investor' },
+  { id: 'vol_reduce', name: 'Market Maker', desc: '-10% Stock Volatility', cost: 5, max: 5, branch: 'Investor' },
+  { id: 'trend_boost', name: 'Bull Broker', desc: '+50% Positive Trends', cost: 10, max: 5, branch: 'Investor' },
+  { id: 'loan_int', name: 'Loan Shark', desc: 'No CPS penalty for loans', cost: 20, max: 1, branch: 'Investor' }
 ];
 
-const MILESTONES = [
-  { id: 'firstClick', name: 'First Click', desc: 'Click the ball', check: s => s.totalClicks >= 1 },
-  { id: 'hundred', name: 'Hundred Club', desc: '100 total clicks', check: s => s.totalClicks >= 100 },
-  { id: 'thousand', name: 'Click Master', desc: '1,000 total clicks', check: s => s.totalClicks >= 1000 },
-  { id: 'first1k', name: 'First Grand', desc: 'Earn $1,000', check: s => s.totalEarned >= 1000 },
-  { id: 'first100k', name: 'Six Figures', desc: 'Earn $100,000', check: s => s.totalEarned >= 100000 },
-  { id: 'first1m', name: 'Millionaire', desc: 'Earn $1M', check: s => s.totalEarned >= 1000000 },
-  { id: 'first1b', name: 'Billionaire', desc: 'Earn $1B', check: s => s.totalEarned >= 1000000000 },
-  { id: 'evolve1', name: 'Going Pro', desc: 'Evolve to Pro Ball', check: s => s.ballStage >= 1 },
-  { id: 'evolve3', name: 'MVP Status', desc: 'Evolve to MVP Ball', check: s => s.ballStage >= 3 },
-  { id: 'evolve6', name: 'Mythical', desc: 'Reach Mythic Ball', check: s => s.ballStage >= 6 },
-  { id: 'stockBuy', name: 'Investor', desc: 'Buy your first stock', check: s => s.stocks.some(st => st.shares > 0) },
-  { id: 'stockProfit', name: 'Profit Taker', desc: 'Sell stock for profit', check: s => s.stockProfitTaken > 0 },
-  { id: 'auto10', name: 'Automation', desc: 'Own 10 auto-clickers', check: s => Object.values(s.autoClickers).reduce((a,b) => a+b, 0) >= 10 }
+const ROSTER = [
+  { id: 'pg', name: 'Point Guard', baseCost: 1e4, cps: 50, mult: 1.2 }, { id: 'sg', name: 'Shooting Guard', baseCost: 5e4, cps: 200, mult: 1.2 },
+  { id: 'sf', name: 'Small Forward', baseCost: 2.5e5, cps: 1000, mult: 1.2 }, { id: 'pf', name: 'Power Forward', baseCost: 1e6, cps: 5000, mult: 1.2 },
+  { id: 'c', name: 'Center', baseCost: 5e6, cps: 25000, mult: 1.2 }, { id: '6man', name: '6th Man', baseCost: 2.5e7, cps: 100000, mult: 1.2 },
+  { id: 'bench', name: 'Bench Warmer', baseCost: 1e8, cps: 500000, mult: 1.2 }, { id: 'star', name: 'Star Player', baseCost: 5e8, cps: 2.5e6, mult: 1.2 },
+  { id: 'legend', name: 'Living Legend', baseCost: 2.5e9, cps: 1.5e7, mult: 1.2 }, { id: 'goat', name: 'The GOAT', baseCost: 1e10, cps: 1e8, mult: 1.2 }
 ];
 
+const COACHES = [
+  { id: 'rook', name: 'Rookie Coach', baseCost: 1e5, mult: 0.01, costMult: 1.5 }, { id: 'shoot', name: 'Shooting Coach', baseCost: 1e6, mult: 0.05, costMult: 1.5 },
+  { id: 'def', name: 'Defensive Coach', baseCost: 1e7, mult: 0.10, costMult: 1.5 }, { id: 'hof', name: 'Hall of Fame Coach', baseCost: 1e8, mult: 0.20, costMult: 1.5 },
+  { id: 'ai', name: 'AI Coach', baseCost: 1e9, mult: 0.50, costMult: 1.5 }, { id: 'legend', name: 'Legendary Coach', baseCost: 1e10, mult: 1.0, costMult: 1.5 },
+  { id: 'god', name: 'God Coach', baseCost: 1e11, mult: 2.5, costMult: 1.5 }
+];
+
+const GACHA_BALLS = [
+  { name: 'Leather', rarity: 'Common', mult: 1.5, color: '#92400e', chance: 40 }, { name: 'Neon', rarity: 'Common', mult: 2, color: '#22d3ee', chance: 25 },
+  { name: 'Fire', rarity: 'Uncommon', mult: 3, color: '#ef4444', chance: 15 }, { name: 'Ice', rarity: 'Uncommon', mult: 4, color: '#3b82f6', chance: 8 },
+  { name: 'Plasma', rarity: 'Rare', mult: 7, color: '#a855f7', chance: 5 }, { name: 'Crystal', rarity: 'Rare', mult: 10, color: '#e0f2fe', chance: 3 },
+  { name: 'Galaxy', rarity: 'Epic', mult: 25, color: 'linear-gradient(90deg, #4f46e5, #a855f7)', chance: 1.5 }, { name: 'Void', rarity: 'Epic', mult: 50, color: '#1e1b4b', chance: 1 },
+  { name: 'Gold', rarity: 'Legendary', mult: 100, color: '#fde047', chance: 0.5 }, { name: 'Diamond', rarity: 'Legendary', mult: 250, color: '#bfdbfe', chance: 0.3 },
+  { name: 'Dragon', rarity: 'Mythic', mult: 1000, color: '#dc2626', chance: 0.1 }, { name: 'Pumpkin', rarity: 'Mythic', mult: 2500, color: '#f97316', chance: 0.05 },
+  { name: 'Cosmic', rarity: 'Ultimate', mult: 10000, color: 'linear-gradient(90deg, #f00, #ff0, #0f0, #00f, #f0f)', chance: 0.03 }, { name: 'Pixel', rarity: 'Ultimate', mult: 50000, color: '#22c55e', chance: 0.015 },
+  { name: 'Reality', rarity: 'Absolute', mult: 1000000, color: '#000', chance: 0.005 }
+];
+
+const SPONSORS = [
+  { name: 'Shoe Co (2x)', cost: 1e6, mult: 2, duration: 30 }, { name: 'Energy Drink (3x)', cost: 1e7, mult: 3, duration: 30 },
+  { name: 'Sportswear (5x)', cost: 1e8, mult: 5, duration: 30 }, { name: 'Streaming (10x)', cost: 1e9, mult: 10, duration: 30 },
+  { name: 'Insurance (25x)', cost: 1e10, mult: 25, duration: 30 }, { name: 'Tech Giant (100x)', cost: 1e11, mult: 100, duration: 30 }
+];
+
+const FRANCHISES = [
+  { id: 'merch', name: 'Merch Store', baseCost: 5e5, cps: 100, mult: 1.2 }, { id: 'tickets', name: 'Ticket Office', baseCost: 1e6, cps: 300, mult: 1.2 },
+  { id: 'tv', name: 'TV Rights', baseCost: 5e6, cps: 1000, mult: 1.3 }, { id: 'stream', name: 'Streaming Platform', baseCost: 2.5e7, cps: 5000, mult: 1.3 },
+  { id: 'shoe', name: 'Shoe Company', baseCost: 5e7, cps: 10000, mult: 1.4 }, { id: 'drink', name: 'Sports Drink Co', baseCost: 2.5e8, cps: 50000, mult: 1.4 },
+  { id: 'factory', name: 'Ball Factory', baseCost: 1e9, cps: 200000, mult: 1.5 }, { id: 'league', name: 'League Ownership', baseCost: 5e9, cps: 1000000, mult: 1.5 }
+];
+
+const LEGACY_UPGRADES = [
+  { id: 'perm_click', name: 'Legacy Grip', desc: '+100% Base Click Power', cost: 5, max: 10 }, { id: 'perm_cps', name: 'Legacy Automation', desc: '+100% Base CPS', cost: 10, max: 10 },
+  { id: 'perm_crit', name: 'Legacy Luck', desc: '+5% Base Crit Chance', cost: 15, max: 5 }, { id: 'perm_combo', name: 'Legacy Combo', desc: 'Start at x5 Combo', cost: 20, max: 5 },
+  { id: 'perm_fever', name: 'Legacy Heat', desc: 'Start Fever at 50%', cost: 25, max: 5 }, { id: 'perm_league', name: 'Legacy Status', desc: 'Start 1 League Higher', cost: 30, max: 5 },
+  { id: 'perm_gacha', name: 'Legacy Luck 2', desc: '+1% Gacha Mythic Chance', cost: 50, max: 5 }, { id: 'perm_money', name: 'Legacy Wealth', desc: '+10% All Money Earned', cost: 75, max: 10 },
+  { id: 'perm_bank', name: 'Legacy Bank', desc: '+5% Bank Interest Rate', cost: 100, max: 5 }, { id: 'perm_god', name: 'Legacy Godhood', desc: 'x10 All Multipliers', cost: 1000, max: 1 }
+];
+
+const RESEARCH = [
+  { id: 'auto_buy', name: 'Auto-Buy AI', desc: 'Enables Auto-Buy', cost: 50, time: 60 }, { id: 'auto_trade', name: 'Auto-Trade Bot', desc: 'Enables Auto-Trade', cost: 100, time: 120 },
+  { id: 'click_science', name: 'Click Science', desc: 'Click Power x2', cost: 150, time: 300 }, { id: 'quantum_physics', name: 'Quantum Physics', desc: 'CPS x2', cost: 200, time: 600 },
+  { id: 'nanotech', name: 'Nanotech', desc: 'Bank Interest x2', cost: 250, time: 900 }, { id: 'ai_basketball', name: 'AI Basketball', desc: 'Auto-Clicks 5/sec', cost: 300, time: 1200 },
+  { id: 'time_travel', name: 'Time Travel', desc: 'Offline Earnings x5', cost: 400, time: 1800 }, { id: 'time_warp', name: 'Time Warp', desc: '+10% CPS permanently', cost: 500, time: 2400 },
+  { id: 'hyper_tech', name: 'Hyper Tech', desc: 'Upgrade Cost -10%', cost: 750, time: 3600 }, { id: 'singularity', name: 'Singularity', desc: 'Unlock Hidden Stocks', cost: 1000, time: 7200 }
+];
+
+const LEAGUES = ['High School', 'College', 'G-League', 'International', 'NBA', 'Olympic', 'Streetball', 'Space League', 'Cyber League', 'Mythic League', 'Cosmic League', 'Absolute League'];
+const TITLES = ['The Rookie', 'The Investor', 'The GOAT', 'The Billionaire', 'Cosmic MVP', 'The Absolute'];
+
+// Programmatic 300 Achievements
+const ACHIEVEMENTS = [];
+for(let i=1; i<=60; i++) ACHIEVEMENTS.push({id:'click'+i, name:'Clicks '+i, desc:'Click '+(i*100)+' times', check: s=>s.totalClicks >= i*100});
+for(let i=1; i<=60; i++) ACHIEVEMENTS.push({id:'cash'+i, name:'Cash '+i, desc:'Earn $'+(i*1e6).toExponential(1), check: s=>s.totalEarned >= i*1e6});
+for(let i=1; i<=60; i++) ACHIEVEMENTS.push({id:'cps'+i, name:'CPS '+i, desc:'Reach '+i*10+' CPS', check: s=>s.stats.maxCPS >= i*10});
+for(let i=1; i<=60; i++) ACHIEVEMENTS.push({id:'prestige'+i, name:'Prestige '+i, desc:'Prestige '+i+' times', check: s=>s.prestiges >= i});
+for(let i=1; i<=59; i++) ACHIEVEMENTS.push({id:'secret'+i, name:'???', desc:'Hidden achievement', check: s=>s.stats.secretsFound >= i});
+
+// ============ STATE ============
 let state = {
-  money: 0,
-  totalClicks: 0,
-  totalEarned: 0,
-  stockProfitTaken: 0,
-  ballStage: 0,
-  clickUpgrades: {},
-  autoClickers: {},
-  stocks: [],
-  marketDay: 1,
-  marketSentiment: 1,
-  milestones: {}
+  money: 0, totalEarned: 0, totalClicks: 0, legacy: 0, prestiges: 0, league: 0,
+  combo: 1, lastClick: 0, fever: 0, feverActive: false, momentum: 0,
+  clickUps: {}, autoUps: {}, roster: {}, coaches: {}, skills: {}, legUps: {}, research: {}, franchises: {},
+  stocks: [], marketSent: 1, autoTrade: false, autoBuy: false,
+  ownedBalls: [], activeBall: 0, ownedPets: [],
+  bankBalance: 0, loanBalance: 0, boostMult: 1, boostTime: 0,
+  stats: { stockBuys: 0, critClicks: 0, maxCombo: 1, gachaRolls: 0, maxCPS: 0, secretsFound: 0 },
+  achievements: {}, bulkBuy: 1, difficulty: 1, numFormat: 'short'
 };
-
-CLICK_UPGRADES.forEach(u => state.clickUpgrades[u.id] = 0);
-AUTO_CLICKERS.forEach(a => state.autoClickers[a.id] = 0);
-state.stocks = STOCKS_INIT.map(s => ({ ...s, shares: 0, avgCost: 0, history: Array(30).fill(s.price) }));
+U_CLICK.forEach(u => state.clickUps[u.id] = 0);
+U_AUTO.forEach(u => state.autoUps[u.id] = 0);
+ROSTER.forEach(r => state.roster[r.id] = 0);
+COACHES.forEach(c => state.coaches[c.id] = 0);
+SKILLS.forEach(s => state.skills[s.id] = 0);
+LEGACY_UPGRADES.forEach(l => state.legUps[l.id] = 0);
+RESEARCH.forEach(r => state.research[r.id] = { done: false, progress: 0 });
+FRANCHISES.forEach(f => state.franchises[f.id] = 0);
+state.stocks = STOCKS.map(s => ({ ...s, shares: 0, avgCost: 0, history: Array(20).fill(s.price) }));
 
 // ============ HELPERS ============
-function formatMoney(n) {
+const $ = id => document.getElementById(id);
+const fmt = n => {
+  if (state.numFormat === 'full') return '$' + Math.floor(n).toLocaleString();
   if (n < 1000) return '$' + Math.floor(n);
-  if (n < 1e6) return '$' + (n / 1e3).toFixed(2) + 'K';
-  if (n < 1e9) return '$' + (n / 1e6).toFixed(2) + 'M';
-  if (n < 1e12) return '$' + (n / 1e9).toFixed(2) + 'B';
-  if (n < 1e15) return '$' + (n / 1e12).toFixed(2) + 'T';
-  return '$' + (n / 1e15).toFixed(2) + 'Q';
+  if (n < 1e6) return '$' + (n/1e3).toFixed(2) + 'K';
+  if (n < 1e9) return '$' + (n/1e6).toFixed(2) + 'M';
+  if (n < 1e12) return '$' + (n/1e9).toFixed(2) + 'B';
+  if (n < 1e15) return '$' + (n/1e12).toFixed(2) + 'T';
+  return '$' + (n/1e15).toFixed(2) + 'Q';
+};
+const getCost = (item, level, qty=1) => {
+  let cost = 0;
+  for (let i=0; i<qty; i++) cost += item.baseCost * Math.pow(item.mult, level + i);
+  let discount = 1 - (state.skills.cheap * 0.05) - (state.research.hyper_tech && state.research.hyper_tech.done ? 0.10 : 0);
+  return Math.floor(cost * Math.max(0.1, discount));
+};
+const getMax = (item, level, money) => {
+  let qty = 0; let cost = 0;
+  while (cost + getCost(item, level + qty, 1) <= money) {
+    cost += getCost(item, level + qty, 1);
+    qty++;
+    if (qty > 10000) break;
+  }
+  return Math.max(1, qty);
+};
+
+// ============ TOAST ============
+function toast(msg, type='info') {
+  const t = document.createElement('div');
+  t.className = 'bg-slate-900 border border-slate-700 text-white px-4 py-2 rounded shadow-lg transition-opacity duration-300';
+  if (type==='success') t.style.borderColor = '#22c55e';
+  if (type==='error') t.style.borderColor = '#ef4444';
+  t.textContent = msg;
+  $('toastContainer').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
 }
-function formatNum(n) {
-  if (n < 1000) return Math.floor(n).toString();
-  if (n < 1e6) return (n / 1e3).toFixed(1) + 'K';
-  if (n < 1e9) return (n / 1e6).toFixed(2) + 'M';
-  return (n / 1e9).toFixed(2) + 'B';
-}
+
+// ============ CORE LOOP ============
+function getCritChance() { return 0.05 + (state.skills.crit * 0.02) + (state.legUps.perm_crit * 0.05); }
 function getClickPower() {
   let base = 1;
-  CLICK_UPGRADES.forEach(u => base += u.power * state.clickUpgrades[u.id]);
-  return base * BALL_STAGES[state.ballStage].clickMult;
+  U_CLICK.forEach(u => base += u.power * state.clickUps[u.id]);
+  let mult = 1;
+  if (state.ownedBalls.length > 0) mult = GACHA_BALLS[state.activeBall] ? GACHA_BALLS[state.activeBall].mult : 1;
+  if (state.feverActive) mult *= 2;
+  if (state.boostTime > 0) mult *= state.boostMult;
+  mult *= (1 + state.legUps.perm_click);
+  mult *= (1 + (state.skills.click_mult * 0.10));
+  if (state.research.click_science && state.research.click_science.done) mult *= 2;
+  return (base * state.combo * mult);
 }
 function getCPS() {
   let cps = 0;
-  AUTO_CLICKERS.forEach(a => cps += a.cps * state.autoClickers[a.id]);
-  return cps;
-}
-function getUpgradeCost(upgrade, level) {
-  return Math.floor(upgrade.baseCost * Math.pow(upgrade.costMult, level));
-}
-function getStockValue() { return state.stocks.reduce((sum, s) => sum + s.price * s.shares, 0); }
-function getNetWorth() { return state.money + getStockValue(); }
-function shadeColor(hex, percent) {
-  if (hex === 'rainbow') return '#ff6b1a';
-  let r = parseInt(hex.slice(1,3), 16);
-  let g = parseInt(hex.slice(3,5), 16);
-  let b = parseInt(hex.slice(5,7), 16);
-  r = Math.max(0, Math.min(255, r + percent));
-  g = Math.max(0, Math.min(255, g + percent));
-  b = Math.max(0, Math.min(255, b + percent));
-  return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+  U_AUTO.forEach(u => cps += u.cps * state.autoUps[u.id]);
+  ROSTER.forEach(r => cps += r.cps * state.roster[r.id]);
+  FRANCHISES.forEach(f => cps += f.cps * state.franchises[f.id]);
+  let mult = 1 + (state.legUps.perm_cps * 1) + (state.research.time_warp && state.research.time_warp.done ? 0.1 : 0);
+  COACHES.forEach(c => mult += state.coaches[c.id] * c.mult);
+  mult *= (1 + (state.skills.cps_mult * 0.10));
+  if (state.research.quantum_physics && state.research.quantum_physics.done) mult *= 2;
+  if (state.loanBalance > 0 && !(state.skills.loan_int > 0)) mult *= 0.5; // Loan penalty
+  return cps * mult * (1 + (state.league * 0.5)) * (state.boostTime > 0 ? state.boostMult : 1);
 }
 
-// ============ TOAST ============
-function toast(msg, type = 'info') {
-  const colors = {
-    info: 'border-orange-500/50 text-orange-200',
-    success: 'border-green-500/50 text-green-200',
-    warn: 'border-yellow-500/50 text-yellow-200',
-    pink: 'border-pink-500/50 text-pink-200'
-  };
-  const el = document.createElement('div');
-  el.className = `toast pointer-events-auto card px-4 py-3 ${colors[type]} font-medium text-sm shadow-2xl`;
-  el.textContent = msg;
-  document.getElementById('toastContainer').appendChild(el);
-  setTimeout(() => el.remove(), 4200);
-}
-
-// ============ CLICK ============
-const ballContainer = document.getElementById('ballContainer');
-const floatLayer = document.getElementById('floatLayer');
-
-function handleClick(e) {
-  const power = getClickPower();
-  state.money += power;
-  state.totalEarned += power;
-  state.totalClicks++;
-  
-  ballContainer.style.transform = 'scale(0.88)';
-  setTimeout(() => { ballContainer.style.transform = ''; }, 90);
-  
-  const parentRect = floatLayer.getBoundingClientRect();
-  const x = (e.clientX || parentRect.left + parentRect.width / 2) - parentRect.left;
-  const y = (e.clientY || parentRect.top + parentRect.height / 2) - parentRect.top;
-  
-  const float = document.createElement('div');
-  float.className = 'floating-money';
-  float.textContent = '+' + formatMoney(power);
-  float.style.left = (x - 40) + 'px';
-  float.style.top = (y - 30) + 'px';
-  floatLayer.appendChild(float);
-  setTimeout(() => float.remove(), 1100);
-  
-  const stage = BALL_STAGES[state.ballStage];
-  const particleCount = 6 + state.ballStage;
-  for (let i = 0; i < particleCount; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    p.style.left = x + 'px';
-    p.style.top = y + 'px';
-    const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.4;
-    const dist = 50 + Math.random() * 60;
-    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
-    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-    if (stage.color === 'rainbow') {
-      const h = Math.random() * 360;
-      p.style.background = `hsl(${h}, 80%, 60%)`;
-      p.style.color = `hsl(${h}, 80%, 60%)`;
-    } else {
-      p.style.background = stage.accent;
-      p.style.color = stage.color;
-    }
-    floatLayer.appendChild(p);
-    setTimeout(() => p.remove(), 900);
-  }
-  
-  const ring = document.createElement('div');
-  ring.className = 'pulse-ring';
-  ring.style.color = stage.color === 'rainbow' ? '#ff6b1a' : stage.color;
-  ring.style.width = '70%';
-  ring.style.height = '70%';
-  ring.style.left = '15%';
-  ring.style.top = '15%';
-  ballContainer.appendChild(ring);
-  setTimeout(() => ring.remove(), 700);
-  
-  checkMilestones();
-  checkEvolution();
-}
-ballContainer.addEventListener('click', handleClick);
-
-document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-    e.preventDefault();
-    const rect = ballContainer.getBoundingClientRect();
-    handleClick({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 });
-  }
-});
-
-// ============ EVOLUTION ============
-function checkEvolution() {
-  const next = BALL_STAGES[state.ballStage + 1];
-  const btn = document.getElementById('evolveBtn');
-  if (next && state.totalEarned >= next.cost) {
-    btn.classList.remove('hidden');
-    btn.textContent = `EVOLVE TO ${next.name.toUpperCase()}`;
-  } else {
-    btn.classList.add('hidden');
-  }
-}
-
-document.getElementById('evolveBtn').addEventListener('click', () => {
-  const next = BALL_STAGES[state.ballStage + 1];
-  if (next && state.totalEarned >= next.cost) {
-    state.ballStage++;
-    const container = document.getElementById('ballContainer');
-    container.className = `ball-container ball-stage-${state.ballStage} ball-idle my-6 md:my-10`;
-    updateBallAppearance();
-    toast(`EVOLVED to ${BALL_STAGES[state.ballStage].name}! Click power ×${BALL_STAGES[state.ballStage].clickMult}`, 'pink');
-    
-    const rect = ballContainer.getBoundingClientRect();
-    const parentRect = floatLayer.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2 - parentRect.left;
-    const cy = rect.top + rect.height / 2 - parentRect.top;
-    for (let i = 0; i < 30; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      p.style.left = cx + 'px';
-      p.style.top = cy + 'px';
-      p.style.width = '12px';
-      p.style.height = '12px';
-      const angle = (Math.PI * 2 * i) / 30;
-      const dist = 100 + Math.random() * 80;
-      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
-      p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-      const stage = BALL_STAGES[state.ballStage];
-      if (stage.color === 'rainbow') {
-        p.style.background = `hsl(${i * 12}, 80%, 60%)`;
-        p.style.color = `hsl(${i * 12}, 80%, 60%)`;
-      } else {
-        p.style.background = stage.accent;
-        p.style.color = stage.color;
-      }
-      floatLayer.appendChild(p);
-      setTimeout(() => p.remove(), 900);
-    }
-    updateUI();
-  }
-});
-
-function updateBallAppearance() {
-  const stage = BALL_STAGES[state.ballStage];
-  const grad = document.getElementById('ballGrad');
-  if (stage.color === 'rainbow') {
-    grad.innerHTML = `
-      <stop offset="0%" stop-color="#ff8c42"/>
-      <stop offset="20%" stop-color="#ffd700"/>
-      <stop offset="40%" stop-color="#00e676"/>
-      <stop offset="60%" stop-color="#00bfff"/>
-      <stop offset="80%" stop-color="#ff2e93"/>
-      <stop offset="100%" stop-color="#c050ff"/>
-    `;
-  } else {
-    grad.innerHTML = `
-      <stop offset="0%" stop-color="${stage.accent}"/>
-      <stop offset="35%" stop-color="${stage.color}"/>
-      <stop offset="75%" stop-color="${shadeColor(stage.color, -40)}"/>
-      <stop offset="100%" stop-color="${shadeColor(stage.color, -80)}"/>
-    `;
-  }
-}
-
-// ============ UPGRADES ============
-function renderUpgrades() {
-  const clickList = document.getElementById('clickUpgradesList');
-  clickList.innerHTML = CLICK_UPGRADES.map(u => {
-    const level = state.clickUpgrades[u.id];
-    const cost = getUpgradeCost(u, level);
-    const affordable = state.money >= cost;
-    return `
-      <button class="upgrade-btn p-3 rounded-lg border border-orange-900/30 bg-black/30 ${affordable ? 'affordable' : ''}"
-              data-upgrade="${u.id}" data-type="click" ${!affordable ? 'disabled' : ''}>
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="font-semibold text-sm text-orange-100">${u.name}</div>
-            <div class="text-xs text-orange-300/60">${u.desc} · Lv ${level}</div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-bold ${affordable ? 'text-green-400' : 'text-red-400'}">${formatMoney(cost)}</div>
-          </div>
-        </div>
-      </button>
-    `;
-  }).join('');
-  
-  const autoList = document.getElementById('autoClickersList');
-  autoList.innerHTML = AUTO_CLICKERS.map(a => {
-    const count = state.autoClickers[a.id];
-    const cost = getUpgradeCost(a, count);
-    const affordable = state.money >= cost;
-    return `
-      <button class="upgrade-btn p-3 rounded-lg border border-orange-900/30 bg-black/30 ${affordable ? 'affordable' : ''}"
-              data-upgrade="${a.id}" data-type="auto" ${!affordable ? 'disabled' : ''}>
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="font-semibold text-sm text-orange-100">${a.name}</div>
-            <div class="text-xs text-orange-300/60">${a.desc} · ×${count}</div>
-          </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-bold ${affordable ? 'text-green-400' : 'text-red-400'}">${formatMoney(cost)}</div>
-          </div>
-        </div>
-      </button>
-    `;
-  }).join('');
-}
-
-document.getElementById('clickUpgradesList').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-upgrade]');
-  if (btn && btn.dataset.type === 'click') buyUpgrade(btn.dataset.upgrade, 'click');
-});
-document.getElementById('autoClickersList').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-upgrade]');
-  if (btn && btn.dataset.type === 'auto') buyUpgrade(btn.dataset.upgrade, 'auto');
-});
-
-function buyUpgrade(id, type) {
-  if (type === 'click') {
-    const u = CLICK_UPGRADES.find(x => x.id === id);
-    const cost = getUpgradeCost(u, state.clickUpgrades[id]);
-    if (state.money >= cost) {
-      state.money -= cost;
-      state.clickUpgrades[id]++;
-      toast(`Purchased ${u.name} Lv ${state.clickUpgrades[id]}`, 'success');
-    }
-  } else {
-    const a = AUTO_CLICKERS.find(x => x.id === id);
-    const cost = getUpgradeCost(a, state.autoClickers[id]);
-    if (state.money >= cost) {
-      state.money -= cost;
-      state.autoClickers[id]++;
-      toast(`Hired ${a.name} (${state.autoClickers[id]})`, 'success');
-    }
-  }
-}
-
-// ============ STOCKS ============
-function renderStocks() {
-  const list = document.getElementById('stocksList');
-  list.innerHTML = state.stocks.map((s, i) => {
-    const first = s.history[0];
-    const change = first > 0 ? ((s.price - first) / first) * 100 : 0;
-    const isUp = change >= 0;
-    const value = s.shares * s.price;
-    const profit = s.shares > 0 ? (s.price - s.avgCost) * s.shares : 0;
-    
-    const min = Math.min(...s.history);
-    const max = Math.max(...s.history);
-    const range = Math.max(0.01, max - min);
-    const points = s.history.map((p, idx) => {
-      const x = (idx / (s.history.length - 1)) * 80;
-      const y = 30 - ((p - min) / range) * 26;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(' ');
-    
-    const lineColor = isUp ? '#00e676' : '#ff4060';
-    const fillColor = isUp ? 'rgba(0,230,118,0.2)' : 'rgba(255,64,96,0.2)';
-    
-    return `
-      <div class="stock-card p-3 rounded-lg border border-orange-900/30 bg-black/30">
-        <div class="flex items-start justify-between mb-2 gap-2">
-          <div class="min-w-0">
-            <div class="font-display text-lg tracking-wide text-orange-100">${s.sym}</div>
-            <div class="text-[10px] text-orange-300/60 truncate">${s.name}</div>
-          </div>
-          <svg class="shrink-0" viewBox="0 0 80 32" width="80" height="32" preserveAspectRatio="none">
-            <polygon points="0,32 ${points} 80,32" fill="${fillColor}" stroke="none"/>
-            <polyline points="${points}" fill="none" stroke="${lineColor}" stroke-width="1.5" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="flex items-end justify-between mb-2">
-          <div>
-            <div class="text-xl font-bold ${isUp ? 'text-green-400' : 'text-red-400'}">$${s.price.toFixed(2)}</div>
-            <div class="text-[11px] ${isUp ? 'text-green-400' : 'text-red-400'}">${isUp ? '▲' : '▼'} ${Math.abs(change).toFixed(2)}%</div>
-          </div>
-          <div class="text-right text-[11px]">
-            <div class="text-orange-300/60">Hold: ${s.shares}</div>
-            <div class="text-orange-200">Val: ${formatMoney(value)}</div>
-            ${s.shares > 0 ? `<div class="${profit >= 0 ? 'text-green-400' : 'text-red-400'} font-semibold">${profit >= 0 ? '+' : ''}${formatMoney(profit)}</div>` : ''}
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button class="text-[11px] py-1.5 rounded border border-green-700/40 text-green-300 hover:bg-green-900/30 hover:border-green-500/60 transition font-semibold tracking-wider" data-stock="${i}" data-action="buy">BUY 1</button>
-          <button class="text-[11px] py-1.5 rounded border border-green-700/40 text-green-300 hover:bg-green-900/30 hover:border-green-500/60 transition font-semibold tracking-wider" data-stock="${i}" data-action="buy10">BUY 10</button>
-          <button class="text-[11px] py-1.5 rounded border border-red-700/40 text-red-300 hover:bg-red-900/30 hover:border-red-500/60 transition font-semibold tracking-wider disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent" data-stock="${i}" data-action="sell" ${s.shares < 1 ? 'disabled' : ''}>SELL 1</button>
-          <button class="text-[11px] py-1.5 rounded border border-red-700/40 text-red-300 hover:bg-red-900/30 hover:border-red-500/60 transition font-semibold tracking-wider disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-transparent" data-stock="${i}" data-action="sellAll" ${s.shares < 1 ? 'disabled' : ''}>SELL ALL</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-document.getElementById('stocksList').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-stock]');
-  if (btn) tradeStock(parseInt(btn.dataset.stock), btn.dataset.action);
-});
-
-function tradeStock(i, action) {
-  const s = state.stocks[i];
-  if (action === 'buy' || action === 'buy10') {
-    const qty = action === 'buy' ? 1 : 10;
-    const cost = s.price * qty;
-    if (state.money >= cost) {
-      const newTotal = s.shares + qty;
-      s.avgCost = (s.avgCost * s.shares + s.price * qty) / newTotal;
-      s.shares = newTotal;
-      state.money -= cost;
-      toast(`Bought ${qty} ${s.sym} @ $${s.price.toFixed(2)}`, 'success');
-    } else {
-      toast(`Not enough cash for ${qty} ${s.sym}`, 'warn');
-    }
-  } else if (action === 'sell') {
-    if (s.shares >= 1) {
-      const proceeds = s.price;
-      const profit = s.price - s.avgCost;
-      state.money += proceeds;
-      s.shares -= 1;
-      if (profit > 0) state.stockProfitTaken += profit;
-      toast(`Sold 1 ${s.sym} · ${profit >= 0 ? '+' : ''}${formatMoney(profit)}`, profit >= 0 ? 'success' : 'warn');
-    }
-  } else if (action === 'sellAll') {
-    if (s.shares > 0) {
-      const proceeds = s.price * s.shares;
-      const profit = (s.price - s.avgCost) * s.shares;
-      state.money += proceeds;
-      if (profit > 0) state.stockProfitTaken += profit;
-      toast(`Sold ${s.shares} ${s.sym} · ${profit >= 0 ? '+' : ''}${formatMoney(profit)}`, profit >= 0 ? 'success' : 'warn');
-      s.shares = 0;
-      s.avgCost = 0;
-    }
-  }
-}
-
-function updateStockPrices() {
-  state.stocks.forEach(s => {
-    const drift = s.trend * s.price * state.marketSentiment;
-    const noise = (Math.random() - 0.5) * 2 * s.volatility * s.price;
-    s.price = Math.max(1, s.price + drift + noise);
-    s.history.push(s.price);
-    if (s.history.length > 30) s.history.shift();
-  });
-  
-  if (Math.random() < 0.1) {
-    state.marketSentiment = 0.6 + Math.random() * 0.8;
-    state.marketDay++;
-  }
-  
-  const avgChange = state.stocks.reduce((sum, s) => sum + ((s.price - s.history[0]) / Math.max(0.01, s.history[0])), 0) / state.stocks.length;
-  const trendEl = document.getElementById('marketTrend');
-  if (avgChange > 0.015) {
-    trendEl.textContent = 'BULLISH';
-    trendEl.className = 'font-display text-xl text-green-400';
-  } else if (avgChange < -0.015) {
-    trendEl.textContent = 'BEARISH';
-    trendEl.className = 'font-display text-xl text-red-400';
-  } else {
-    trendEl.textContent = 'VOLATILE';
-    trendEl.className = 'font-display text-xl text-orange-300';
-  }
-  document.getElementById('marketTime').textContent = state.marketDay;
-}
-
-// ============ MILESTONES ============
-function renderMilestones() {
-  const list = document.getElementById('milestonesList');
-  list.innerHTML = MILESTONES.map(m => {
-    const unlocked = state.milestones[m.id];
-    return `
-      <div class="flex items-start gap-2 ${unlocked ? 'text-green-400' : 'text-orange-300/30'}">
-        <span class="text-sm leading-tight mt-0.5">${unlocked ? '★' : '☆'}</span>
-        <div class="min-w-0">
-          <div class="font-semibold ${unlocked ? '' : 'opacity-60'}">${m.name}</div>
-          <div class="text-[10px] opacity-70 leading-tight">${m.desc}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-function checkMilestones() {
-  let changed = false;
-  MILESTONES.forEach(m => {
-    if (!state.milestones[m.id] && m.check(state)) {
-      state.milestones[m.id] = true;
-      changed = true;
-      toast(`Milestone: ${m.name}`, 'pink');
-    }
-  });
-  if (changed) renderMilestones();
-}
-
-// ============ UI ============
-let lastRenderTime = 0;
-function updateUI() {
-  document.getElementById('moneyDisplay').textContent = formatMoney(state.money);
-  document.getElementById('perClickDisplay').textContent = formatMoney(getClickPower());
-  document.getElementById('perSecondDisplay').textContent = formatMoney(getCPS());
-  document.getElementById('clickPowerDisplay').textContent = formatMoney(getClickPower());
-  document.getElementById('totalClicks').textContent = formatNum(state.totalClicks);
-  document.getElementById('totalEarned').textContent = formatMoney(state.totalEarned);
-  document.getElementById('cashOnHand').textContent = formatMoney(state.money);
-  document.getElementById('stockValue').textContent = formatMoney(getStockValue());
-  document.getElementById('netWorth').textContent = formatMoney(getNetWorth());
-  
-  const stage = BALL_STAGES[state.ballStage];
-  const next = BALL_STAGES[state.ballStage + 1];
-  document.getElementById('ballStageName').textContent = stage.name;
-  document.getElementById('ballMult').textContent = stage.clickMult;
-  if (next) {
-    const progress = Math.min(100, (state.totalEarned / next.cost) * 100);
-    document.getElementById('evolutionBar').style.width = progress + '%';
-    document.getElementById('evolutionHint').textContent = `Earn ${formatMoney(next.cost)} total to evolve`;
-  } else {
-    document.getElementById('evolutionBar').style.width = '100%';
-    document.getElementById('evolutionHint').textContent = 'MAX EVOLUTION REACHED';
-  }
-  
-  if (getCPS() > 0) ballContainer.classList.add('auto-active');
-  else ballContainer.classList.remove('auto-active');
-  
-  const now = Date.now();
-  if (now - lastRenderTime > 250) {
-    lastRenderTime = now;
-    renderUpgrades();
-    renderStocks();
-  }
-}
-
-// ============ TABS ============
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (btn.dataset.tab === 'upgrades') {
-      document.getElementById('upgradesTab').classList.remove('hidden');
-      document.getElementById('stocksTab').classList.add('hidden');
-    } else {
-      document.getElementById('upgradesTab').classList.add('hidden');
-      document.getElementById('stocksTab').classList.remove('hidden');
-    }
-  });
-});
-
-// ============ RESET ============
-let resetConfirm = false;
-let resetTimer = null;
-document.getElementById('resetBtn').addEventListener('click', (e) => {
-  const btn = e.currentTarget;
-  if (!resetConfirm) {
-    resetConfirm = true;
-    btn.textContent = 'CONFIRM?';
-    btn.classList.add('text-red-300', 'border-red-500', 'bg-red-900/30');
-    resetTimer = setTimeout(() => {
-      resetConfirm = false;
-      btn.textContent = 'Reset';
-      btn.classList.remove('text-red-300', 'border-red-500', 'bg-red-900/30');
-    }, 2500);
-  } else {
-    clearTimeout(resetTimer);
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  }
-});
-
-// ============ LOOP ============
 let lastTick = Date.now();
 function gameLoop() {
   const now = Date.now();
-  const dt = Math.min(1, (now - lastTick) / 1000);
+  const dt = (now - lastTick) / 1000;
   lastTick = now;
+  
   const cps = getCPS();
-  if (cps > 0) {
-    const earned = cps * dt;
-    state.money += earned;
-    state.totalEarned += earned;
-  }
-  updateUI();
-  checkEvolution();
-  checkMilestones();
-}
-setInterval(updateStockPrices, 3000);
-setInterval(gameLoop, 100);
+  state.money += cps * dt;
+  state.totalEarned += cps * dt;
+  state.stats.maxCPS = Math.max(state.stats.maxCPS, cps);
 
-// ============ SAVE/LOAD ============
-function save() {
-  try {
-    state._savedAt = Date.now();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch(e) {}
-}
-function load() {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    if (data) {
-      const loaded = JSON.parse(data);
-      state.money = loaded.money || 0;
-      state.totalClicks = loaded.totalClicks || 0;
-      state.totalEarned = loaded.totalEarned || 0;
-      state.stockProfitTaken = loaded.stockProfitTaken || 0;
-      state.ballStage = loaded.ballStage || 0;
-      state.marketDay = loaded.marketDay || 1;
-      state.marketSentiment = loaded.marketSentiment || 1;
-      state.milestones = loaded.milestones || {};
-      CLICK_UPGRADES.forEach(u => { state.clickUpgrades[u.id] = (loaded.clickUpgrades && loaded.clickUpgrades[u.id]) || 0; });
-      AUTO_CLICKERS.forEach(a => { state.autoClickers[a.id] = (loaded.autoClickers && loaded.autoClickers[a.id]) || 0; });
-      if (loaded.stocks && loaded.stocks.length === STOCKS_INIT.length) {
-        state.stocks = loaded.stocks.map((s, i) => ({
-          ...STOCKS_INIT[i],
-          shares: s.shares || 0,
-          avgCost: s.avgCost || 0,
-          price: s.price || STOCKS_INIT[i].price,
-          history: (s.history && s.history.length === 30) ? s.history : Array(30).fill(s.price || STOCKS_INIT[i].price)
-        }));
-      }
-      if (loaded._savedAt) {
-        const offlineSecs = Math.min(3600, (Date.now() - loaded._savedAt) / 1000);
-        const offlineEarn = getCPS() * offlineSecs * 0.5;
-        if (offlineEarn > 0) {
-          state.money += offlineEarn;
-          state.totalEarned += offlineEarn;
-          setTimeout(() => toast(`While away: +${formatMoney(offlineEarn)}`, 'success'), 800);
-        }
-      }
-      return true;
+  // Bank Interest
+  if (state.bankBalance > 0) {
+    state.bankBalance += state.bankBalance * 0.05 * (dt/60) * (1 + (state.legUps.perm_bank * 0.05));
+  }
+
+  // Dividends
+  state.stocks.forEach(s => {
+    if (s.div > 0 && s.shares > 0) {
+      state.money += s.shares * s.div * dt;
     }
-  } catch(e) {}
-  return false;
+  });
+
+  const comboTimeout = 500 + (state.skills.combo * 100);
+  if (now - state.lastClick > comboTimeout && state.combo > 1) state.combo = 1;
+
+  // Fever logic
+  if (!state.feverActive && state.fever >= 100) {
+    state.feverActive = true;
+    state.fever = 100;
+    setTimeout(() => { state.feverActive = false; state.fever = 0; }, 10000 + (state.skills.fever_dur * 1000));
+  } else if (!state.feverActive) {
+    state.fever = Math.max(0, state.fever - (dt * 5));
+  }
+
+  state.momentum = Math.max(0, state.momentum - dt * 10);
+  if (state.boostTime > 0) state.boostTime -= dt;
+
+  // Auto-Trade
+  if (state.autoTrade && state.research.auto_trade.done) {
+    state.stocks.forEach(s => {
+      if (s.price < s.history[0] * 0.9 && state.money > s.price * 10) {
+        state.money -= s.price * 10; s.shares += 10; s.avgCost = (s.avgCost * s.shares + s.price * 10) / (s.shares + 10);
+      } else if (s.price > s.history[0] * 1.2 && s.shares >= 10) {
+        state.money += s.price * 10; s.shares -= 10;
+      }
+    });
+  }
+
+  // AI Auto-Click
+  if (state.research.ai_basketball && state.research.ai_basketball.done) {
+    state.money += getClickPower() * 5 * dt;
+    state.totalEarned += getClickPower() * 5 * dt;
+  }
+
+  updateUI();
 }
-setInterval(save, 5000);
-window.addEventListener('beforeunload', save);
+
+// ============ CLICKING ============
+function handleClick(e) {
+  const isCrit = Math.random() < getCritChance();
+  let power = getClickPower();
+  if (isCrit) { power *= 5; state.stats.critClicks++; }
+
+  state.money += power; state.totalEarned += power; state.totalClicks++;
+
+  const comboTimeout = 500 + (state.skills.combo * 100);
+  if (Date.now() - state.lastClick < comboTimeout) {
+    state.combo = Math.min(50, state.combo + 1);
+    state.stats.maxCombo = Math.max(state.stats.maxCombo, state.combo);
+    state.momentum = Math.min(100, state.momentum + 5);
+  } else { state.combo = 1; }
+  state.lastClick = Date.now();
+
+  let feverGain = 2 * (1 + (state.skills.fever_speed * 0.20));
+  if (!state.feverActive) state.fever = Math.min(100, state.fever + feverGain);
+
+  const rect = $('floatLayer').getBoundingClientRect();
+  const x = (e.clientX || rect.left + rect.width / 2) - rect.left;
+  const y = (e.clientY || rect.top + rect.height / 2) - rect.top;
+
+  const txt = document.createElement('div');
+  txt.className = 'float-txt';
+  txt.textContent = (isCrit ? 'CRIT! +' : '+') + fmt(power);
+  txt.style.left = (x - 30) + 'px'; txt.style.top = (y - 20) + 'px';
+  txt.style.color = isCrit ? '#fde047' : '#22c55e';
+  $('floatLayer').appendChild(txt);
+  setTimeout(() => txt.remove(), 1000);
+
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    const ang = (Math.PI * 2 * i) / 8; const dist = 40 + Math.random() * 30;
+    p.style.setProperty('--dx', Math.cos(ang)*dist+'px');
+    p.style.setProperty('--dy', Math.sin(ang)*dist+'px');
+    p.style.background = isCrit ? '#fde047' : '#f97316';
+    $('floatLayer').appendChild(p);
+    setTimeout(() => p.remove(), 800);
+  }
+
+  const nextLeagueCost = 50000 * Math.pow(10, state.league);
+  if (state.totalEarned >= nextLeagueCost && state.league < LEAGUES.length - 1) {
+    state.league++;
+    toast('Promoted to ' + LEAGUES[state.league] + '!', 'success');
+  }
+  checkAchievements();
+}
+
+ $('ballContainer').addEventListener('click', handleClick);
+
+// Golden Ball Spawner
+setInterval(() => {
+  if (Math.random() < 0.1 && !$('goldenBall')) {
+    const gb = document.createElement('div');
+    gb.id = 'goldenBall'; gb.className = 'golden-ball';
+    gb.style.left = (20 + Math.random() * 60) + '%';
+    gb.style.top = (20 + Math.random() * 60) + '%';
+    gb.onclick = () => {
+      const bonus = getCPS() * 60 + 1000;
+      state.money += bonus; state.totalEarned += bonus;
+      toast('GOLDEN BALL! +' + fmt(bonus), 'success');
+      gb.remove();
+    };
+    $('courtArea').appendChild(gb);
+    setTimeout(() => gb.remove(), 5000);
+  }
+}, 5000);
+
+// ============ UPGRADES ============
+function renderUpgrades() {
+  const search = $('upgradeSearch').value.toLowerCase();
+  const bulk = state.bulkBuy === 'max' ? 1 : state.bulkBuy;
+  
+  $('clickUpgradesList').innerHTML = U_CLICK.filter(u => u.name.toLowerCase().includes(search)).map(u => {
+    const lvl = state.clickUps[u.id];
+    let qty = state.bulkBuy === 'max' ? getMax(u, lvl, state.money) : bulk;
+    const cost = getCost(u, lvl, qty);
+    const aff = state.money >= cost;
+    return `<button class="btn p-3 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="click" data-id="${u.id}" data-qty="${qty}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold">${u.name}</span><span class="text-sm">Lv ${lvl} (+${qty})</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${u.power*qty}/click</div>
+    </button>`;
+  }).join('');
+
+  $('autoUpgradesList').innerHTML = U_AUTO.filter(u => u.name.toLowerCase().includes(search)).map(u => {
+    const lvl = state.autoUps[u.id];
+    let qty = state.bulkBuy === 'max' ? getMax(u, lvl, state.money) : bulk;
+    const cost = getCost(u, lvl, qty);
+    const aff = state.money >= cost;
+    return `<button class="btn p-3 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="auto" data-id="${u.id}" data-qty="${qty}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold">${u.name}</span><span class="text-sm">Lv ${lvl} (+${qty})</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${u.cps*qty}/sec</div>
+    </button>`;
+  }).join('');
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-type]'); if (!btn) return;
+  const type = btn.dataset.type; const id = btn.dataset.id; const qty = parseInt(btn.dataset.qty);
+  
+  if (type === 'click') {
+    const u = U_CLICK.find(x => x.id === id); const cost = getCost(u, state.clickUps[id], qty);
+    if (state.money >= cost) { state.money -= cost; state.clickUps[id] += qty; toast('Purchased ' + u.name, 'success'); }
+  } else if (type === 'auto') {
+    const u = U_AUTO.find(x => x.id === id); const cost = getCost(u, state.autoUps[id], qty);
+    if (state.money >= cost) { state.money -= cost; state.autoUps[id] += qty; toast('Purchased ' + u.name, 'success'); }
+  } else if (type === 'roster') {
+    const r = ROSTER.find(x => x.id === id); const cost = getCost(r, state.roster[id], 1);
+    if (state.money >= cost) { state.money -= cost; state.roster[id] += 1; toast('Hired ' + r.name, 'success'); }
+  } else if (type === 'coach') {
+    const c = COACHES.find(x => x.id === id); const cost = getCost(c, state.coaches[id], 1);
+    if (state.money >= cost) { state.money -= cost; state.coaches[id] += 1; toast('Hired ' + c.name, 'success'); }
+  } else if (type === 'franchise') {
+    const f = FRANCHISES.find(x => x.id === id); const cost = getCost(f, state.franchises[id], 1);
+    if (state.money >= cost) { state.money -= cost; state.franchises[id] += 1; toast('Bought ' + f.name, 'success'); }
+  } else if (type === 'skill') {
+    const s = SKILLS.find(x => x.id === id);
+    if (state.legacy >= s.cost && state.skills[id] < s.max) { state.legacy -= s.cost; state.skills[id]++; toast('Learned ' + s.name, 'success'); }
+  } else if (type === 'legacy') {
+    const l = LEGACY_UPGRADES.find(x => x.id === id);
+    if (state.legacy >= l.cost && state.legUps[id] < l.max) { state.legacy -= l.cost; state.legUps[id]++; toast('Purchased ' + l.name, 'success'); }
+  } else if (type === 'research') {
+    const r = RESEARCH.find(x => x.id === id);
+    if (state.legacy >= r.cost && !state.research[id].done) { state.legacy -= r.cost; state.research[id].progress = 1; toast('Research started: ' + r.name, 'success'); }
+  }
+});
+
+document.querySelectorAll('.bulk-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.bulk-btn').forEach(x => x.classList.remove('active', 'btn-affordable'));
+  b.classList.add('active', 'btn-affordable');
+  state.bulkBuy = b.dataset.bulk === 'max' ? 'max' : parseInt(b.dataset.bulk);
+}));
+
+// ============ STOCKS ============
+function renderStocks() {
+  $('stocksList').innerHTML = state.stocks.map((s, i) => {
+    const ch = ((s.price - s.history[0]) / s.history[0]) * 100;
+    const isUp = ch >= 0;
+    const val = s.shares * s.price;
+    return `<div class="p-3 bg-black/30 rounded border border-slate-700">
+      <div class="flex justify-between mb-2">
+        <div><div class="font-display text-xl text-orange-400">${s.sym}</div><div class="text-[10px] text-slate-500">${s.name} ${s.div>0?'(Div: '+(s.div*100)+'%)':''}</div></div>
+        <div class="text-right"><div class="text-xl font-bold ${isUp?'text-green-400':'text-red-400'}">$${s.price.toFixed(2)}</div><div class="text-xs ${isUp?'text-green-400':'text-red-400'}">${isUp?'▲':'▼'} ${Math.abs(ch).toFixed(2)}%</div></div>
+      </div>
+      <div class="text-xs text-slate-400 mb-2">Hold: ${s.shares} | Val: ${fmt(val)}</div>
+      <div class="grid grid-cols-4 gap-1">
+        <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="buy1">Buy 1</button>
+        <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="buy10">Buy 10</button>
+        <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="sell1">Sell 1</button>
+        <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="sellall">Sell All</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-type="stock"]'); if (!btn) return;
+  const i = parseInt(btn.dataset.stock); const s = state.stocks[i];
+  if (btn.dataset.action === 'buy1') { if (state.money >= s.price) { state.money -= s.price; s.shares++; s.avgCost = (s.avgCost*(s.shares-1)+s.price)/s.shares; state.stats.stockBuys++; } }
+  if (btn.dataset.action === 'buy10') { const c = s.price*10; if (state.money >= c) { state.money -= c; s.avgCost = (s.avgCost*s.shares+c)/(s.shares+10); s.shares += 10; state.stats.stockBuys++; } }
+  if (btn.dataset.action === 'sell1' && s.shares > 0) { state.money += s.price; s.shares--; }
+  if (btn.dataset.action === 'sellall' && s.shares > 0) { state.money += s.price * s.shares; s.shares = 0; s.avgCost = 0; }
+});
+
+function updateMarket() {
+  state.stocks.forEach(s => {
+    let trend = s.trend;
+    if (trend > 0 && state.skills.trend_boost > 0) trend *= (1 + (state.skills.trend_boost * 0.5));
+    let vol = s.vol * (1 - (state.skills.vol_reduce * 0.1));
+    s.price = Math.max(1, s.price + (trend * s.price * state.marketSent) + (Math.random()-0.5) * vol * s.price);
+    s.history.push(s.price); if (s.history.length > 20) s.history.shift();
+  });
+  if (Math.random() < 0.1) {
+    state.marketSent = 0.5 + Math.random();
+    if (state.marketSent < 0.7) toast('Market Crash!', 'error');
+    if (state.marketSent > 1.3) toast('Bull Market!', 'success');
+  }
+  const avgCh = state.stocks.reduce((a,s) => a + ((s.price-s.history[0])/s.history[0]), 0) / state.stocks.length;
+  $('marketTrend').textContent = avgCh > 0.02 ? 'BULLISH' : avgCh < -0.02 ? 'BEARISH' : 'VOLATILE';
+  $('marketTrend').className = `font-display text-2xl ${avgCh > 0.02 ? 'text-green-400' : avgCh < -0.02 ? 'text-red-400' : 'text-orange-400'}`;
+}
+setInterval(updateMarket, 3000);
+
+// ============ RPG & TEAM ============
+function renderRPG() {
+  let clickerHtml = '<div class="font-bold text-orange-400 text-sm mb-1">Clicker</div>';
+  let businessHtml = '<div class="font-bold text-orange-400 text-sm mb-1 mt-2">Business</div>';
+  let investorHtml = '<div class="font-bold text-orange-400 text-sm mb-1 mt-2">Investor</div>';
+  
+  SKILLS.forEach(s => {
+    const lvl = state.skills[s.id]; const aff = state.legacy >= s.cost && lvl < s.max;
+    const html = `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''} mb-1" data-type="skill" data-id="${s.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${s.name}</span><span class="text-xs">${lvl}/${s.max}</span></div>
+      <div class="text-xs text-slate-400">${s.desc} | Cost: ${s.cost} LP</div>
+    </button>`;
+    if (s.branch === 'Clicker') clickerHtml += html;
+    else if (s.branch === 'Business') businessHtml += html;
+    else investorHtml += html;
+  });
+  $('skillTreeList').innerHTML = clickerHtml + businessHtml + investorHtml;
+
+  $('rosterList').innerHTML = ROSTER.map(r => {
+    const lvl = state.roster[r.id]; const cost = getCost(r, lvl, 1); const aff = state.money >= cost;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="roster" data-id="${r.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${r.name}</span><span class="text-xs">Lv ${lvl}</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${r.cps}/sec</div>
+    </button>`;
+  }).join('');
+
+  $('coachList').innerHTML = COACHES.map(c => {
+    const lvl = state.coaches[c.id]; const cost = getCost(c, lvl, 1); const aff = state.money >= cost;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="coach" data-id="${c.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${c.name}</span><span class="text-xs">Lv ${lvl}</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${c.mult*100}% Income</div>
+    </button>`;
+  }).join('');
+}
+
+// ============ COLLECTION ============
+ $('gachaBtn').addEventListener('click', () => {
+  const cost = 1e6;
+  if (state.money >= cost) {
+    state.money -= cost; state.stats.gachaRolls++;
+    let roll = Math.random() * 100; let acc = 0; let got = GACHA_BALLS[0];
+    let mythicBonus = state.legUps.perm_gacha * 0.01;
+    for (let b of GACHA_BALLS) {
+      let chance = b.chance;
+      if (b.rarity === 'Mythic' || b.rarity === 'Ultimate') chance += mythicBonus;
+      acc += chance; if (roll <= acc) { got = b; break; }
+    }
+    const idx = GACHA_BALLS.indexOf(got);
+    if (!state.ownedBalls.includes(idx)) state.ownedBalls.push(idx);
+    $('gachaResult').textContent = `Got: ${got.name} (${got.rarity})!`;
+    $('gachaResult').style.color = got.color.includes('gradient') ? '#a855f7' : got.color;
+    toast(`Gacha: ${got.name}!`, 'success');
+    renderCollection();
+  } else { toast('Not enough money!', 'error'); }
+});
+
+function renderCollection() {
+  $('ballCollectionList').innerHTML = state.ownedBalls.map(idx => {
+    const b = GACHA_BALLS[idx]; const isActive = state.activeBall === idx;
+    return `<div class="p-2 rounded border ${isActive?'border-green-500':'border-slate-700'} text-center cursor-pointer" onclick="state.activeBall=${idx}; renderCollection();">
+      <div class="w-10 h-10 rounded-full mx-auto mb-1" style="background: ${b.color}; box-shadow: 0 0 10px ${b.color.includes('gradient')?'#a855f7':b.color}"></div>
+      <div class="text-xs font-bold">${b.name}</div>
+      <div class="text-[10px] text-slate-400">x${b.mult} ${isActive?'(Active)':''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ============ BUSINESS ============
+function renderBusiness() {
+  $('sponsorList').innerHTML = SPONSORS.map((s, i) => `
+    <button class="btn p-2 rounded text-left w-full btn-affordable" onclick="buySponsor(${i})">
+      <div class="font-bold text-sm">${s.name}</div>
+      <div class="text-xs text-slate-400">Cost: ${fmt(s.cost)} | ${s.mult}x for ${s.duration}s</div>
+    </button>`).join('');
+  $('franchiseList').innerHTML = FRANCHISES.map(f => {
+    const lvl = state.franchises[f.id]; const cost = getCost(f, lvl, 1); const aff = state.money >= cost;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="franchise" data-id="${f.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${f.name}</span><span class="text-xs">Lv ${lvl}</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${f.cps}/sec</div>
+    </button>`;
+  }).join('');
+}
+window.buySponsor = (i) => {
+  const s = SPONSORS[i];
+  if (state.money >= s.cost) {
+    state.money -= s.cost; state.boostMult = s.mult; state.boostTime = s.duration;
+    toast('Sponsorship active!', 'success');
+  }
+};
+
+// ============ MISSIONS ============
+function renderMissions() {
+  $('dailyMissions').innerHTML = `
+    <div class="p-2 bg-black/30 rounded text-sm">Click 100 times (${Math.min(state.totalClicks, 100)}/100)</div>
+    <div class="p-2 bg-black/30 rounded text-sm">Earn $10K (${fmt(Math.min(state.totalEarned, 10000))}/$10K)</div>`;
+  $('weeklyMissions').innerHTML = `
+    <div class="p-2 bg-black/30 rounded text-sm">Buy 5 upgrades (${Object.values(state.clickUps).reduce((a,b)=>a+b,0)}/5)</div>
+    <div class="p-2 bg-black/30 rounded text-sm">Reach 1K CPS (${fmt(getCPS())}/1K)</div>`;
+  $('storyQuests').innerHTML = `
+    <div class="p-2 bg-black/30 rounded text-sm">Neighborhood -> High School (Done!)</div>
+    <div class="p-2 bg-black/30 rounded text-sm">Become a Professional (League ${state.league+1}/12)</div>`;
+}
+
+// ============ PRESTIGE ============
+function getPrestigeGain() { return Math.floor(Math.pow(state.totalEarned / 1e9, 0.5) * (1 + state.legUps.perm_god * 9)); }
+ $('prestigeBtn').addEventListener('click', () => {
+  const gain = getPrestigeGain();
+  if (gain > 0) {
+    state.legacy += gain; state.prestiges++;
+    state.money = (state.legUps.perm_money > 0 ? 1e6 * state.legUps.perm_money : 0) + (state.skills.start_money > 0 ? 1e6 : 0);
+    state.totalEarned = state.money; state.totalClicks = 0;
+    state.league = state.legUps.perm_league || 0;
+    state.combo = 1 + (state.legUps.perm_combo * 4);
+    state.fever = state.legUps.perm_fever * 50;
+    U_CLICK.forEach(u => state.clickUps[u.id] = 0); U_AUTO.forEach(u => state.autoUps[u.id] = 0);
+    ROSTER.forEach(r => state.roster[r.id] = 0); COACHES.forEach(c => state.coaches[c.id] = 0);
+    FRANCHISES.forEach(f => state.franchises[f.id] = 0);
+    state.stocks.forEach(s => { s.shares = 0; s.avgCost = 0; s.price = STOCKS.find(x=>x.sym===s.sym).price; });
+    toast('Prestiged! Gained ' + gain + ' Legacy Points', 'success');
+  } else { toast('Need $1B total earned to prestige', 'error'); }
+});
+
+function renderPrestige() {
+  $('prestigeGain').textContent = `Gain ${getPrestigeGain()} LP`;
+  $('legacyUpgradesList').innerHTML = LEGACY_UPGRADES.map(l => {
+    const lvl = state.legUps[l.id]; const aff = state.legacy >= l.cost && lvl < l.max;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="legacy" data-id="${l.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${l.name}</span><span class="text-xs">${lvl}/${l.max}</span></div>
+      <div class="text-xs text-slate-400">${l.desc} | Cost: ${l.cost} LP</div>
+    </button>`;
+  }).join('');
+  $('researchList').innerHTML = RESEARCH.map(r => {
+    const res = state.research[r.id];
+    let status = res.done ? 'Done' : res.progress > 0 ? `${res.progress}/${r.time}s` : 'Locked';
+    return `<button class="btn p-2 rounded text-left w-full ${state.legacy >= r.cost && !res.done ? 'btn-affordable' : ''}" data-type="research" data-id="${r.id}" ${state.legacy < r.cost || res.done || res.progress > 0 ? 'disabled' : ''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${r.name}</span><span class="text-xs">${status}</span></div>
+      <div class="text-xs text-slate-400">${r.desc} | Cost: ${r.cost} LP</div>
+    </button>`;
+  }).join('');
+}
+
+setInterval(() => {
+  RESEARCH.forEach(r => {
+    if (!state.research[r.id].done && state.research[r.id].progress > 0) {
+      state.research[r.id].progress++;
+      if (state.research[r.id].progress >= r.time) {
+        state.research[r.id].done = true;
+        toast('Research complete: ' + r.name, 'success');
+      }
+    }
+  });
+}, 1000);
+
+// ============ MINIGAME ============
+let mgInterval, mgPos = 0, mgDir = 1;
+function startMinigame() {
+  mgPos = 0; mgDir = 1; clearInterval(mgInterval);
+  mgInterval = setInterval(() => {
+    mgPos += mgDir * 2;
+    if (mgPos > 96) mgDir = -1; if (mgPos < 0) mgDir = 1;
+    $('minigameMarker').style.left = mgPos + '%';
+  }, 10);
+}
+ $('minigameStopBtn').addEventListener('click', () => {
+  clearInterval(mgInterval);
+  let reward = 0; let msg = '';
+  if (mgPos > 40 && mgPos < 60) { reward = getCPS() * 120 + 5000; msg = 'SWISH! +' + fmt(reward); }
+  else if (mgPos > 20 && mgPos < 80) { reward = getCPS() * 30 + 1000; msg = 'Good shot! +' + fmt(reward); }
+  else { msg = 'Missed!'; }
+  state.money += reward; state.totalEarned += reward;
+  $('minigameResult').textContent = msg;
+  $('minigameResult').style.color = reward > 1000 ? '#22c55e' : '#ef4444';
+  setTimeout(startMinigame, 1500);
+});
+
+let tpInterval, tpCount = 0, tpStart = 0;
+ $('threePointBtn').addEventListener('click', () => {
+  $('threePointResult').textContent = '10s left! Click the ball!';
+  tpCount = 0; tpStart = Date.now();
+  clearInterval(tpInterval);
+  tpInterval = setInterval(() => {
+    $('threePointResult').textContent = Math.floor(10 - (Date.now() - tpStart)/1000) + 's left! Clicks: ' + tpCount;
+    if (Date.now() - tpStart > 10000) {
+      clearInterval(tpInterval);
+      const reward = tpCount * 1000;
+      state.money += reward; state.totalEarned += reward;
+      $('threePointResult').textContent = 'Time! ' + tpCount + ' clicks. Earned $' + reward.toLocaleString();
+    }
+  }, 100);
+});
+ $('ballContainer').addEventListener('click', () => { if (tpInterval) tpCount++; });
+
+let dunkTimeout, dunkStart = 0, dunkActive = false;
+ $('dunkStartBtn').addEventListener('click', () => {
+  $('dunkArea').className = 'w-full h-24 bg-red-800 rounded mb-4 flex items-center justify-center text-white font-bold';
+  $('dunkArea').textContent = 'WAIT...';
+  $('dunkResult').textContent = '';
+  dunkActive = false;
+  clearTimeout(dunkTimeout);
+  dunkTimeout = setTimeout(() => {
+    $('dunkArea').className = 'w-full h-24 bg-green-600 rounded mb-4 flex items-center justify-center text-white font-bold animate-pulse';
+    $('dunkArea').textContent = 'DUNK NOW!';
+    dunkStart = Date.now();
+    dunkActive = true;
+  }, 1000 + Math.random() * 3000);
+});
+ $('dunkArea').addEventListener('click', () => {
+  if (dunkActive) {
+    const time = Date.now() - dunkStart;
+    let reward = Math.max(1000, 5000 - time * 10);
+    state.money += reward; state.totalEarned += reward;
+    $('dunkResult').textContent = `Reacted in ${time}ms! +${fmt(reward)}`;
+    $('dunkResult').style.color = '#22c55e';
+    dunkActive = false;
+    $('dunkArea').className = 'w-full h-24 bg-slate-800 rounded mb-4 flex items-center justify-center text-slate-500';
+    $('dunkArea').textContent = 'Wait for GREEN...';
+  } else if ($('dunkArea').classList.contains('bg-red-800')) {
+    $('dunkResult').textContent = 'Too early!';
+    $('dunkResult').style.color = '#ef4444';
+    clearTimeout(dunkTimeout);
+    $('dunkArea').className = 'w-full h-24 bg-slate-800 rounded mb-4 flex items-center justify-center text-slate-500';
+    $('dunkArea').textContent = 'Wait for GREEN...';
+  }
+});
+
+// ============ ECONOMY ============
+ $('depositBtn').addEventListener('click', () => {
+  const amt = parseInt($('depositAmt').value) || 0;
+  if (state.money >= amt && amt > 0) { state.money -= amt; state.bankBalance += amt; toast('Deposited ' + fmt(amt), 'success'); }
+});
+ $('loanBtn').addEventListener('click', () => {
+  const amt = parseInt($('loanAmt').value) || 0;
+  if (amt > 0) { state.money += amt; state.loanBalance += amt; toast('Loan taken: ' + fmt(amt), 'success'); }
+});
+ $('repayBtn').addEventListener('click', () => {
+  if (state.money >= state.loanBalance) { state.money -= state.loanBalance; state.loanBalance = 0; toast('Loan repaid!', 'success'); }
+});
+const boostBtn = (id, cost, mult) => {
+  $(id).addEventListener('click', () => {
+    if (state.money >= cost) { state.money -= cost; state.boostMult = mult; state.boostTime = 60; toast(`${mult}x Boost Active!`, 'success'); }
+  });
+};
+boostBtn('boost2x', 1e6, 2); boostBtn('boost5x', 1e7, 5); boostBtn('boost10x', 1e8, 10);
+boostBtn('boost100x', 1e9, 100); boostBtn('boost1000x', 1e12, 1000);
+
+// ============ ACHIEVEMENTS ============
+function checkAchievements() {
+  let changed = false;
+  ACHIEVEMENTS.forEach(a => {
+    if (!state.achievements[a.id] && a.check(state)) { state.achievements[a.id] = true; changed = true; }
+  });
+  if (changed) renderAchievements();
+}
+function renderAchievements() {
+  const unlocked = Object.values(state.achievements).filter(a => a).length;
+  $('achCount').textContent = `${unlocked} / 300`;
+  $('achievementsList').innerHTML = ACHIEVEMENTS.map(a => `
+    <div class="p-2 rounded border ${state.achievements[a.id]?'border-green-500 bg-green-900/20':'border-slate-700 bg-black/20'}">
+      <div class="font-bold text-sm ${state.achievements[a.id]?'text-green-400':'text-slate-400'}">${state.achievements[a.id]?'★':'☆'} ${a.name}</div>
+      <div class="text-xs text-slate-500">${a.desc}</div>
+    </div>`).join('');
+  
+  let title = TITLES[0];
+  if (state.prestiges >= 10) title = TITLES[5];
+  else if (state.totalEarned >= 1e12) title = TITLES[4];
+  else if (state.totalEarned >= 1e9) title = TITLES[3];
+  else if (state.prestiges >= 1) title = TITLES[2];
+  else if (state.stats.stockBuys > 0) title = TITLES[1];
+  $('titleDisplay').textContent = title;
+}
+
+// ============ SETTINGS ============
+ $('highContrast').addEventListener('change', e => document.body.classList.toggle('high-contrast', e.target.checked));
+ $('reducedMotion').addEventListener('change', e => document.body.classList.toggle('reduced-motion', e.target.checked));
+ $('themeSelect').addEventListener('change', e => {
+  document.body.classList.remove('theme-blue', 'theme-green', 'theme-purple');
+  if (e.target.value) document.body.classList.add(e.target.value);
+});
+ $('numFormat').addEventListener('change', e => state.numFormat = e.target.value);
+ $('exportSave').addEventListener('click', () => {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+  const dl = document.createElement('a'); dl.href = dataStr; dl.download = 'hoop_tycoon_save.json'; dl.click();
+});
+ $('importSave').addEventListener('click', () => {
+  const inp = document.createElement('input'); inp.type = 'file';
+  inp.onchange = e => {
+    const file = e.target.files[0]; const reader = new FileReader();
+    reader.onload = ev => { try { state = JSON.parse(ev.target.result); toast('Save loaded!', 'success'); } catch(e) { toast('Invalid save', 'error'); } };
+    reader.readAsText(file);
+  };
+  inp.click();
+});
+ $('hardReset').addEventListener('click', () => { localStorage.clear(); location.reload(); });
+
+// ============ UI UPDATE ============
+function updateUI() {
+  $('moneyDisplay').textContent = fmt(state.money);
+  $('cpsDisplay').textContent = fmt(getCPS());
+  $('legacyDisplay').textContent = state.legacy;
+  $('leagueDisplay').textContent = LEAGUES[state.league];
+  $('clickPowerDisplay').textContent = fmt(getClickPower());
+  $('comboDisplay').textContent = 'x' + state.combo;
+  $('feverBar').style.width = state.fever + '%';
+  $('feverDisplay').textContent = state.feverActive ? 'ACTIVE!' : 'INACTIVE';
+  $('feverDisplay').style.color = state.feverActive ? '#22c55e' : '#ef4444';
+  $('critDisplay').textContent = `${Math.round(getCritChance()*100)}% / x5`;
+  $('momentumDisplay').textContent = Math.floor(state.momentum) + '%';
+  $('portfolioValue').textContent = fmt(state.stocks.reduce((a,s) => a + s.shares*s.price, 0));
+  $('bankBalance').textContent = fmt(state.bankBalance);
+  $('loanBalance').textContent = fmt(state.loanBalance);
+}
+
+// ============ TABS ============
+document.querySelectorAll('.tab-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+    $(b.dataset.tab + '-tab').classList.remove('hidden');
+    
+    if (b.dataset.tab === 'upgrades') renderUpgrades();
+    if (b.dataset.tab === 'market') renderStocks();
+    if (b.dataset.tab === 'rpg') renderRPG();
+    if (b.dataset.tab === 'collection') renderCollection();
+    if (b.dataset.tab === 'business') renderBusiness();
+    if (b.dataset.tab === 'missions') renderMissions();
+    if (b.dataset.tab === 'prestige') renderPrestige();
+    if (b.dataset.tab === 'achievements') renderAchievements();
+  });
+});
 
 // ============ INIT ============
-const loaded = load();
-document.getElementById('ballContainer').className = `ball-container ball-stage-${state.ballStage} ball-idle my-6 md:my-10`;
-updateBallAppearance();
+setInterval(gameLoop, 100);
+startMinigame();
 updateUI();
-renderMilestones();
-setTimeout(() => {
-  toast(loaded ? 'Welcome back to Hoop Tycoon!' : 'Welcome to Hoop Tycoon! Click the ball to start.', 'info');
-}, 400);
+renderUpgrades();
+renderRPG();
+renderCollection();
+renderBusiness();
+renderMissions();
+renderPrestige();
+renderAchievements();
+toast('Welcome to Hoop Tycoon: Maximum Depth!', 'success');
 </script>
 </body>
 </html>
