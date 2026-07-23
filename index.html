@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HOOP TYCOON: MAXIMUM DEPTH</title>
+<title>HOOP TYCOON: ULTIMATE EDITION</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,12 +17,9 @@
   * { box-sizing: border-box; }
   body {
     font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text);
-    min-height: 100vh; overflow-x: hidden;
+    min-height: 100vh; overflow-x: hidden; cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="%23f97316" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M 12 3 V 21 M 3 12 H 21"/></svg>') 16 16, auto;
     background-image: radial-gradient(ellipse at top, rgba(249, 115, 22, 0.1), transparent 60%), radial-gradient(ellipse at bottom right, rgba(168, 85, 247, 0.1), transparent 60%);
-    transition: background-color 2s;
   }
-  body.day-cycle { background-color: #0f172a; }
-  body.night-cycle { background-color: #05080f; }
   .font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
   .card { background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(12px); border-radius: 12px; }
   .tab-btn { transition: all 0.2s; border-bottom: 2px solid transparent; color: #94a3b8; }
@@ -43,11 +40,16 @@
   ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); } ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
   .fever-bar { background: linear-gradient(90deg, #f97316, #ef4444, #a855f7); transition: width 0.1s; }
   .golden-ball { position: absolute; width: 40px; height: 40px; background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04); border-radius: 50%; cursor: pointer; box-shadow: 0 0 20px #fde047; animation: float-up 3s linear forwards; z-index: 100; }
+  .bonus-zone { position: absolute; width: 80px; height: 80px; border: 2px dashed #22c55e; border-radius: 50%; background: rgba(34, 197, 94, 0.2); box-shadow: 0 0 15px #22c55e; z-index: 10; animation: spin 4s linear infinite; cursor: pointer; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
   .theme-blue { --accent: #3b82f6; --border: rgba(59, 130, 246, 0.2); }
   .theme-green { --accent: #22c55e; --border: rgba(34, 197, 94, 0.2); }
   .theme-purple { --accent: #a855f7; --border: rgba(168, 85, 247, 0.2); }
   body.reduced-motion * { animation: none !important; transition: none !important; }
-  body.high-contrast { --card: rgba(0, 0, 0, 1); --text: #ffffff; }
+  body.high-contrast { --card: rgba(0, 0, 0, 1); --text: #ffffff; background: #000; }
+  .rain-drop { position: absolute; width: 2px; height: 20px; background: rgba(173, 216, 230, 0.5); animation: fall 0.5s linear infinite; }
+  .snow-flake { position: absolute; width: 5px; height: 5px; background: white; border-radius: 50%; animation: fall 2s linear infinite; }
+  @keyframes fall { 100% { transform: translateY(100vh); } }
 </style>
 </head>
 <body>
@@ -58,13 +60,13 @@
       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-700 flex items-center justify-center">
         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><path d="M 12 2.5 Q 12 12 12 21.5"/><path d="M 5 5 Q 12 12 5 19"/><path d="M 19 5 Q 12 12 19 19"/></svg>
       </div>
-      <h1 class="font-display text-2xl md:text-3xl">HOOP TYCOON: MAXIMUM DEPTH</h1>
+      <h1 class="font-display text-2xl md:text-3xl">HOOP TYCOON: ULTIMATE</h1>
     </div>
     <div class="flex items-center gap-4 md:gap-6 text-right flex-wrap">
       <div><div class="text-[10px] text-slate-500 uppercase">Balance</div><div class="font-display text-2xl md:text-3xl text-green-400" id="moneyDisplay">$0</div></div>
       <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">Per Sec</div><div class="font-display text-2xl text-orange-400" id="cpsDisplay">$0</div></div>
       <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">Legacy</div><div class="font-display text-2xl text-purple-400" id="legacyDisplay">0</div></div>
-      <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">League</div><div class="font-display text-2xl text-blue-400" id="leagueDisplay">High School</div></div>
+      <div class="hidden md:block"><div class="text-[10px] text-slate-500 uppercase">Arena</div><div class="font-display text-2xl text-blue-400" id="arenaDisplay">Driveway</div></div>
     </div>
   </div>
 </header>
@@ -77,7 +79,7 @@
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="rpg">RPG & TEAM</button>
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="collection">COLLECTION</button>
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="business">BUSINESS</button>
-    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="missions">MISSIONS</button>
+    <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="hub">EVENT HUB</button>
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="prestige">PRESTIGE</button>
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="minigame">MINIGAME</button>
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="bank">ECONOMY</button>
@@ -85,15 +87,17 @@
     <button class="tab-btn font-display text-lg px-3 py-2 text-left" data-tab="settings">SETTINGS</button>
   </nav>
 
-  <main class="card p-4 min-h-[70vh]">
+  <main class="card p-4 min-h-[70vh] relative overflow-hidden">
+    <div id="weatherLayer" class="absolute inset-0 pointer-events-none z-0"></div>
     
     <!-- COURT TAB -->
-    <div id="court-tab" class="tab-content">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+    <div id="court-tab" class="tab-content relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
         <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Combo</div><div class="font-display text-3xl text-orange-400" id="comboDisplay">x1</div></div>
-        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Fever Mode</div><div class="font-display text-3xl text-red-400" id="feverDisplay">INACTIVE</div><div class="w-full bg-slate-800 h-2 rounded-full mt-1 overflow-hidden"><div class="fever-bar h-full" id="feverBar" style="width: 0%"></div></div></div>
-        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Crit Chance</div><div class="font-display text-3xl text-yellow-400" id="critDisplay">5% / x5</div></div>
-        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Momentum</div><div class="font-display text-3xl text-blue-400" id="momentumDisplay">0%</div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Fever</div><div class="font-display text-3xl text-red-400" id="feverDisplay">0%</div><div class="w-full bg-slate-800 h-2 rounded-full mt-1 overflow-hidden"><div class="fever-bar h-full" id="feverBar" style="width: 0%"></div></div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Crit Chance</div><div class="font-display text-3xl text-yellow-400" id="critDisplay">5%</div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Charge</div><div class="font-display text-3xl text-blue-400" id="chargeDisplay">0%</div></div>
+        <div class="card p-3 bg-black/20"><div class="text-xs text-slate-400 uppercase">Ultimate</div><button id="ultBtn" class="btn w-full h-full py-1 rounded text-sm">SLAM DUNK (Ready)</button></div>
       </div>
       <div class="flex flex-col items-center justify-center relative h-[50vh] overflow-hidden" id="courtArea">
         <div id="ballContainer" class="ball-container my-4">
@@ -104,16 +108,16 @@
             <g stroke="#2a1000" stroke-width="2.5" fill="none"><line x1="8" y1="100" x2="192" y2="100"/><path d="M 100 8 Q 100 100 100 192"/><path d="M 32 26 Q 105 100 32 174"/><path d="M 168 26 Q 95 100 168 174"/></g>
           </svg>
         </div>
-        <div class="text-slate-400 text-sm">Click Power: <span class="text-green-400 font-bold" id="clickPowerDisplay">$1</span> | Hold to Charge (Simulated)</div>
+        <div class="text-slate-400 text-sm">Click Power: <span class="text-green-400 font-bold" id="clickPowerDisplay">$1</span> | Hold to Charge</div>
         <div id="floatLayer" class="absolute inset-0 pointer-events-none"></div>
       </div>
     </div>
 
     <!-- UPGRADES TAB -->
-    <div id="upgrades-tab" class="tab-content hidden">
+    <div id="upgrades-tab" class="tab-content hidden relative z-10">
       <div class="flex justify-between mb-4 flex-wrap gap-2">
         <div class="flex gap-2">
-          <button class="btn px-4 py-2 rounded bulk-btn active" data-bulk="1">x1</button>
+          <button class="btn px-4 py-2 rounded bulk-btn btn-affordable" data-bulk="1">x1</button>
           <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="10">x10</button>
           <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="25">x25</button>
           <button class="btn px-4 py-2 rounded bulk-btn" data-bulk="100">x100</button>
@@ -121,166 +125,199 @@
         </div>
         <input type="text" id="upgradeSearch" placeholder="Search upgrades..." class="bg-black/30 border border-slate-700 rounded px-3 py-2 text-sm w-full md:w-64">
       </div>
-      <div class="flex items-center gap-2 mb-4">
-        <input type="checkbox" id="autoBuyToggle" class="w-4 h-4">
-        <label for="autoBuyToggle" class="text-sm text-slate-400">Enable Auto-Buy (Research Lab required)</label>
-      </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div><h3 class="font-display text-xl text-orange-400 mb-2">CLICK POWER (15 Tiers)</h3><div id="clickUpgradesList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-2"></div></div>
-        <div><h3 class="font-display text-xl text-orange-400 mb-2">AUTO & FACILITIES (15 Tiers)</h3><div id="autoUpgradesList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-2">CLICK POWER</h3><div id="clickUpgradesList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-2">AUTO & FACTORIES</h3><div id="autoUpgradesList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-2"></div></div>
       </div>
     </div>
 
     <!-- MARKET TAB -->
-    <div id="market-tab" class="tab-content hidden">
+    <div id="market-tab" class="tab-content hidden relative z-10">
       <div class="flex justify-between items-center mb-4 p-3 bg-black/30 rounded flex-wrap gap-2">
         <div><div class="text-xs text-slate-500">Market Status</div><div class="font-display text-2xl" id="marketTrend">VOLATILE</div></div>
-        <div><div class="text-xs text-slate-500">Portfolio Value</div><div class="font-display text-2xl text-green-400" id="portfolioValue">$0</div></div>
+        <div class="text-center hidden md:block"><div class="text-xs text-slate-500">News Feed</div><div class="font-display text-lg text-orange-400" id="newsFeed">Markets are stable.</div></div>
         <div class="flex gap-2">
-          <button class="btn px-3 py-1 rounded text-sm" id="autoTradeBtn">Auto-Trade: OFF</button>
+          <button class="btn px-3 py-1 rounded text-sm" id="shortSellBtn">Short Mode: OFF</button>
         </div>
       </div>
-      <div id="stocksList" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[60vh] overflow-y-auto pr-2"></div>
+      <div id="stocksList" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto pr-2"></div>
     </div>
 
     <!-- RPG & TEAM TAB -->
-    <div id="rpg-tab" class="tab-content hidden">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div id="rpg-tab" class="tab-content hidden relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
-          <h3 class="font-display text-xl text-orange-400 mb-3">SKILL TREE (3 Branches)</h3>
+          <h3 class="font-display text-xl text-orange-400 mb-3">EQUIPMENT</h3>
+          <div class="space-y-2" id="equipList"></div>
+        </div>
+        <div>
+          <h3 class="font-display text-xl text-orange-400 mb-3">SKILL TREE</h3>
           <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="skillTreeList"></div>
         </div>
         <div>
-          <h3 class="font-display text-xl text-orange-400 mb-3">TEAM ROSTER (10 Tiers)</h3>
+          <h3 class="font-display text-xl text-orange-400 mb-3">ROSTER & STAFF</h3>
           <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="rosterList"></div>
         </div>
         <div>
-          <h3 class="font-display text-xl text-orange-400 mb-3">COACHES (7 Tiers)</h3>
+          <h3 class="font-display text-xl text-orange-400 mb-3">COACHES</h3>
           <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="coachList"></div>
         </div>
       </div>
     </div>
 
     <!-- COLLECTION TAB -->
-    <div id="collection-tab" class="tab-content hidden">
-      <div class="text-center mb-6 p-4 bg-black/30 rounded">
-        <h3 class="font-display text-2xl text-purple-400">BALL GACHA (15 Rarities)</h3>
-        <p class="text-slate-400 text-sm mb-2">Roll for passive multipliers up to x1,000,000!</p>
-        <button id="gachaBtn" class="btn btn-affordable px-6 py-3 rounded font-bold">Roll ($1M)</button>
-        <div id="gachaResult" class="mt-3 font-display text-xl h-8"></div>
+    <div id="collection-tab" class="tab-content hidden relative z-10">
+      <div class="flex flex-col md:flex-row gap-6 mb-6">
+        <div class="text-center p-4 bg-black/30 rounded flex-1">
+          <h3 class="font-display text-2xl text-purple-400">GACHA & CHESTS</h3>
+          <button id="gachaBtn" class="btn btn-affordable px-6 py-3 rounded font-bold mt-2">Roll ($1M)</button>
+          <div id="gachaResult" class="mt-3 font-display text-xl h-8"></div>
+        </div>
+        <div class="text-center p-4 bg-black/30 rounded flex-1">
+          <h3 class="font-display text-2xl text-purple-400">PETS</h3>
+          <div id="petList" class="grid grid-cols-2 gap-2 mt-2"></div>
+        </div>
+        <div class="text-center p-4 bg-black/30 rounded flex-1">
+          <h3 class="font-display text-2xl text-purple-400">CARDS & STICKERS</h3>
+          <p class="text-sm text-slate-400">Collected: <span id="cardCount">0</span>/10</p>
+          <button id="buyCardBtn" class="btn btn-affordable px-6 py-3 rounded font-bold mt-2">Open Pack ($10M)</button>
+        </div>
       </div>
-      <h3 class="font-display text-xl text-orange-400 mb-3">OWNED BALLS & PETS</h3>
-      <div id="ballCollectionList" class="grid grid-cols-2 md:grid-cols-5 gap-2 max-h-[50vh] overflow-y-auto pr-2"></div>
+      <h3 class="font-display text-xl text-orange-400 mb-3">OWNED BALLS</h3>
+      <div id="ballCollectionList" class="grid grid-cols-2 md:grid-cols-6 gap-2 max-h-[40vh] overflow-y-auto pr-2"></div>
     </div>
 
     <!-- BUSINESS TAB -->
-    <div id="business-tab" class="tab-content hidden">
+    <div id="business-tab" class="tab-content hidden relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <h3 class="font-display text-xl text-orange-400 mb-3">SPONSORSHIPS (6 Tiers)</h3>
+          <h3 class="font-display text-xl text-orange-400 mb-3">SPONSORS & CONTRACTS</h3>
           <div class="space-y-2" id="sponsorList"></div>
         </div>
         <div>
-          <h3 class="font-display text-xl text-orange-400 mb-3">FRANCHISES (8 Tiers)</h3>
+          <h3 class="font-display text-xl text-orange-400 mb-3">FRANCHISES</h3>
           <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-2" id="franchiseList"></div>
         </div>
       </div>
     </div>
 
-    <!-- MISSIONS TAB -->
-    <div id="missions-tab" class="tab-content hidden">
+    <!-- EVENT HUB TAB -->
+    <div id="hub-tab" class="tab-content hidden relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div><h3 class="font-display text-xl text-orange-400 mb-3">DAILY</h3><div id="dailyMissions" class="space-y-2"></div></div>
-        <div><h3 class="font-display text-xl text-orange-400 mb-3">WEEKLY</h3><div id="weeklyMissions" class="space-y-2"></div></div>
-        <div><h3 class="font-display text-xl text-orange-400 mb-3">STORY QUESTS</h3><div id="storyQuests" class="space-y-2"></div></div>
+        <div class="p-4 bg-black/30 rounded text-center">
+          <h3 class="font-display text-xl text-orange-400">DAILY REWARDS</h3>
+          <p class="text-sm text-slate-400 mb-2">Login Streak: <span id="loginStreak">0</span> days</p>
+          <button id="claimDailyBtn" class="btn btn-affordable w-full py-2 rounded">Claim Daily ($100K)</button>
+        </div>
+        <div class="p-4 bg-black/30 rounded text-center">
+          <h3 class="font-display text-xl text-orange-400">LUCKY WHEEL</h3>
+          <p class="text-sm text-slate-400 mb-2">Cost: $1M</p>
+          <button id="spinWheelBtn" class="btn btn-affordable w-full py-2 rounded">SPIN!</button>
+          <div id="wheelResult" class="mt-2 font-bold text-green-400 h-6"></div>
+        </div>
+        <div class="p-4 bg-black/30 rounded text-center">
+          <h3 class="font-display text-xl text-orange-400">BATTLE PASS</h3>
+          <p class="text-sm text-slate-400 mb-2">Tier <span id="bpTier">0</span>/100 (XP: <span id="bpXp">0</span>/100)</p>
+          <div class="w-full bg-slate-800 h-2 rounded-full mb-2 overflow-hidden"><div class="bg-orange-500 h-full" id="bpBar" style="width:0%"></div></div>
+          <button id="claimBpBtn" class="btn w-full py-2 rounded">Claim Tier Reward</button>
+        </div>
+      </div>
+      <div class="mt-6">
+        <h3 class="font-display text-xl text-orange-400 mb-3">QUESTS & STORY MODE</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div id="dailyQuests" class="space-y-2"></div>
+          <div id="weeklyQuests" class="space-y-2"></div>
+          <div id="storyQuests" class="space-y-2"></div>
+        </div>
       </div>
     </div>
 
     <!-- PRESTIGE TAB -->
-    <div id="prestige-tab" class="tab-content hidden">
+    <div id="prestige-tab" class="tab-content hidden relative z-10">
       <div class="text-center p-6 bg-black/30 rounded mb-4">
         <h3 class="font-display text-3xl text-purple-400">HALL OF FAME</h3>
-        <p class="text-slate-400 text-sm mb-4">Reset progress for Legacy Points.</p>
+        <p class="text-slate-400 text-sm mb-4">Reset for Legacy Points & Rings.</p>
         <div class="font-display text-4xl text-yellow-400 mb-4" id="prestigeGain">Gain 0 LP</div>
         <button id="prestigeBtn" class="btn btn-prestige px-8 py-3 rounded font-display text-xl">PRESTIGE NOW</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div><h3 class="font-display text-xl text-orange-400 mb-3">LEGACY UPGRADES (10 Tiers)</h3><div id="legacyUpgradesList" class="space-y-2"></div></div>
-        <div><h3 class="font-display text-xl text-orange-400 mb-3">RESEARCH LAB (10 Nodes)</h3><div id="researchList" class="space-y-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">LEGACY UPGRADES</h3><div id="legacyUpgradesList" class="space-y-2"></div></div>
+        <div><h3 class="font-display text-xl text-orange-400 mb-3">RESEARCH LAB & MUSEUM</h3><div id="researchList" class="space-y-2"></div></div>
       </div>
     </div>
 
     <!-- MINIGAME TAB -->
-    <div id="minigame-tab" class="tab-content hidden">
+    <div id="minigame-tab" class="tab-content hidden relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="text-center p-4 bg-black/30 rounded">
           <h3 class="font-display text-2xl text-orange-400">FREE THROW</h3>
-          <p class="text-slate-400 text-sm mb-4">Stop in green!</p>
-          <div class="relative w-full max-w-md h-12 bg-slate-800 rounded-full overflow-hidden mx-auto border border-slate-600 mb-4">
-            <div id="minigameMarker" class="absolute top-0 h-full w-4 bg-white"></div>
+          <div class="relative w-full max-w-md h-12 bg-slate-800 rounded-full overflow-hidden mx-auto border border-slate-600 my-4">
+            <div id="mg1Marker" class="absolute top-0 h-full w-4 bg-white"></div>
             <div class="absolute top-0 h-full bg-green-600/50" style="left: 40%; width: 20%;"></div>
           </div>
-          <button id="minigameStopBtn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">SHOOT!</button>
-          <div id="minigameResult" class="font-display text-2xl mt-4 h-8"></div>
+          <button id="mg1Btn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">SHOOT!</button>
+          <div id="mg1Result" class="font-display text-2xl mt-4 h-8"></div>
         </div>
         <div class="text-center p-4 bg-black/30 rounded">
           <h3 class="font-display text-2xl text-orange-400">3-POINT CONTEST</h3>
-          <p class="text-slate-400 text-sm mb-4">Rapid click training!</p>
-          <button id="threePointBtn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">START (10s)</button>
-          <div id="threePointResult" class="font-display text-2xl mt-4 h-8"></div>
+          <p class="text-slate-400 text-sm mb-4">Click the ball 10s!</p>
+          <button id="mg2Btn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">START (10s)</button>
+          <div id="mg2Result" class="font-display text-2xl mt-4 h-8"></div>
         </div>
         <div class="text-center p-4 bg-black/30 rounded">
-          <h3 class="font-display text-2xl text-orange-400">DUNK CONTEST</h3>
-          <p class="text-slate-400 text-sm mb-4">Reaction game!</p>
-          <div id="dunkArea" class="w-full h-24 bg-slate-800 rounded mb-4 flex items-center justify-center text-slate-500">Wait for GREEN...</div>
-          <button id="dunkStartBtn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">START</button>
-          <div id="dunkResult" class="font-display text-2xl mt-4 h-8"></div>
+          <h3 class="font-display text-2xl text-orange-400">MEMORY GAME</h3>
+          <p class="text-slate-400 text-sm mb-4">Remember the sequence!</p>
+          <div class="grid grid-cols-2 gap-2 my-4">
+            <button id="mem1" class="btn h-16 rounded bg-red-900"></button>
+            <button id="mem2" class="btn h-16 rounded bg-blue-900"></button>
+            <button id="mem3" class="btn h-16 rounded bg-green-900"></button>
+            <button id="mem4" class="btn h-16 rounded bg-yellow-900"></button>
+          </div>
+          <button id="mg3Btn" class="btn btn-affordable px-8 py-3 rounded font-display text-xl">START</button>
         </div>
       </div>
     </div>
 
     <!-- ECONOMY TAB -->
-    <div id="bank-tab" class="tab-content hidden">
+    <div id="bank-tab" class="tab-content hidden relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="p-4 bg-black/30 rounded">
           <h3 class="font-display text-xl text-green-400 mb-2">BANKING</h3>
-          <p class="text-xs text-slate-400 mb-2">Deposit: Earn 5% interest per minute.</p>
           <input type="number" id="depositAmt" placeholder="Amount" class="bg-black/30 border border-slate-700 rounded px-2 py-1 w-full mb-2 text-sm">
-          <button id="depositBtn" class="btn btn-affordable w-full py-1 rounded text-sm">Deposit</button>
-          <div class="text-xs text-slate-400 mt-2">Bank Balance: <span id="bankBalance">$0</span></div>
+          <button id="depositBtn" class="btn btn-affordable w-full py-1 rounded text-sm mb-1">Deposit (5% int/min)</button>
+          <button id="cdBtn" class="btn w-full py-1 rounded text-sm">Buy CD (10% int/5m)</button>
+          <div class="text-xs text-slate-400 mt-2">Balance: <span id="bankBalance">$0</span> | CDs: <span id="cdCount">0</span></div>
         </div>
         <div class="p-4 bg-black/30 rounded">
-          <h3 class="font-display text-xl text-red-400 mb-2">LOANS</h3>
-          <p class="text-xs text-slate-400 mb-2">Borrow money. CPS reduced by 50% until paid.</p>
+          <h3 class="font-display text-xl text-red-400 mb-2">LOANS & INSURANCE</h3>
           <input type="number" id="loanAmt" placeholder="Amount" class="bg-black/30 border border-slate-700 rounded px-2 py-1 w-full mb-2 text-sm">
-          <button id="loanBtn" class="btn w-full py-1 rounded text-sm border-red-500 text-red-400">Take Loan</button>
-          <div class="text-xs text-slate-400 mt-2">Debt: <span id="loanBalance">$0</span></div>
-          <button id="repayBtn" class="btn btn-affordable w-full py-1 rounded text-sm mt-1">Repay</button>
+          <button id="loanBtn" class="btn w-full py-1 rounded text-sm border-red-500 text-red-400 mb-1">Take Loan (50% CPS penalty)</button>
+          <button id="insBtn" class="btn w-full py-1 rounded text-sm">Buy Insurance ($1M)</button>
+          <div class="text-xs text-slate-400 mt-2">Debt: <span id="loanBalance">$0</span> | Insured: <span id="insStatus">No</span></div>
         </div>
         <div class="p-4 bg-black/30 rounded">
-          <h3 class="font-display text-xl text-orange-400 mb-2">BOOSTERS (5 Tiers)</h3>
+          <h3 class="font-display text-xl text-orange-400 mb-2">BOOSTERS</h3>
           <div class="space-y-1">
             <button id="boost2x" class="btn w-full py-1 rounded text-sm">2x Income (1m) - $1M</button>
-            <button id="boost5x" class="btn w-full py-1 rounded text-sm">5x Income (1m) - $10M</button>
             <button id="boost10x" class="btn w-full py-1 rounded text-sm">10x Income (1m) - $100M</button>
             <button id="boost100x" class="btn w-full py-1 rounded text-sm">100x Income (1m) - $1B</button>
-            <button id="boost1000x" class="btn w-full py-1 rounded text-sm">1000x Income (1m) - $1T</button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- ACHIEVEMENTS TAB -->
-    <div id="achievements-tab" class="tab-content hidden">
+    <div id="achievements-tab" class="tab-content hidden relative z-10">
       <div class="mb-4 p-3 bg-black/30 rounded flex justify-between">
         <div><div class="text-xs text-slate-500">Unlocked</div><div class="font-display text-2xl text-green-400" id="achCount">0 / 300</div></div>
-        <div><div class="text-xs text-slate-500">Titles</div><div class="font-display text-xl text-orange-400" id="titleDisplay">The Rookie</div></div>
+        <div><div class="text-xs text-slate-500">Encyclopedia</div><div class="font-display text-xl text-orange-400" id="encCount">0%</div></div>
+        <div><div class="text-xs text-slate-500">Title</div><div class="font-display text-xl text-orange-400" id="titleDisplay">The Rookie</div></div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto pr-2" id="achievementsList"></div>
     </div>
 
     <!-- SETTINGS TAB -->
-    <div id="settings-tab" class="tab-content hidden">
+    <div id="settings-tab" class="tab-content hidden relative z-10">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="p-4 bg-black/30 rounded">
           <h3 class="font-display text-xl text-orange-400 mb-3">ACCESSIBILITY & UI</h3>
@@ -293,12 +330,6 @@
                 <option value="theme-blue">Blue</option>
                 <option value="theme-green">Green</option>
                 <option value="theme-purple">Purple</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2">Number Format: 
-              <select id="numFormat" class="bg-black/30 border border-slate-700 rounded px-2 py-1 text-sm">
-                <option value="short">Short (K, M, B)</option>
-                <option value="full">Full (1,000,000)</option>
               </select>
             </div>
           </div>
@@ -320,128 +351,72 @@
 <div id="toastContainer" class="fixed top-20 right-4 z-[100] space-y-2"></div>
 
 <script>
-// ============ DATA: EXPANDED DEPTH ============
+// ============ DATA ============
 const U_CLICK = [
-  { id: 'grip', name: 'Better Grip', baseCost: 50, power: 1, mult: 1.5 },
-  { id: 'bigger', name: 'Bigger Ball', baseCost: 500, power: 5, mult: 1.55 },
-  { id: 'net', name: 'Pro Net', baseCost: 5000, power: 25, mult: 1.6 },
-  { id: 'diamond', name: 'Diamond Studs', baseCost: 50000, power: 150, mult: 1.7 },
-  { id: 'quantum', name: 'Quantum Bounce', baseCost: 5e5, power: 1000, mult: 1.8 },
-  { id: 'singularity', name: 'Singularity Dunk', baseCost: 5e6, power: 7500, mult: 1.9 },
-  { id: 'time', name: 'Time Warp Click', baseCost: 5e7, power: 50000, mult: 2.0 },
-  { id: 'antimatter', name: 'Antimatter Strike', baseCost: 5e8, power: 3e5, mult: 2.1 },
-  { id: 'cosmic', name: 'Cosmic Rebound', baseCost: 5e9, power: 2e6, mult: 2.2 },
-  { id: 'infinity', name: 'Infinity Layup', baseCost: 5e10, power: 1.5e7, mult: 2.3 },
-  { id: 'omnipotent', name: 'Omnipotent Shot', baseCost: 5e11, power: 1e8, mult: 2.4 },
-  { id: 'hyper', name: 'Hyper Dimensional', baseCost: 5e12, power: 7.5e8, mult: 2.5 },
-  { id: 'omega', name: 'Omega Slam', baseCost: 5e13, power: 5e9, mult: 2.6 },
-  { id: 'apex', name: 'Apex Velocity', baseCost: 5e14, power: 3.5e10, mult: 2.7 },
-  { id: 'zenith', name: 'Zenith Reality', baseCost: 5e15, power: 2.5e11, mult: 2.8 }
+  { id: 'grip', name: 'Better Grip', baseCost: 50, power: 1, mult: 1.5 }, { id: 'bigger', name: 'Bigger Ball', baseCost: 500, power: 5, mult: 1.55 },
+  { id: 'net', name: 'Pro Net', baseCost: 5000, power: 25, mult: 1.6 }, { id: 'diamond', name: 'Diamond Studs', baseCost: 50000, power: 150, mult: 1.7 },
+  { id: 'quantum', name: 'Quantum Bounce', baseCost: 5e5, power: 1000, mult: 1.8 }, { id: 'singularity', name: 'Singularity Dunk', baseCost: 5e6, power: 7500, mult: 1.9 },
+  { id: 'time', name: 'Time Warp Click', baseCost: 5e7, power: 50000, mult: 2.0 }, { id: 'antimatter', name: 'Antimatter Strike', baseCost: 5e8, power: 3e5, mult: 2.1 },
+  { id: 'cosmic', name: 'Cosmic Rebound', baseCost: 5e9, power: 2e6, mult: 2.2 }, { id: 'infinity', name: 'Infinity Layup', baseCost: 5e10, power: 1.5e7, mult: 2.3 }
 ];
-
 const U_AUTO = [
-  { id: 'robot', name: 'Basketball Robot', baseCost: 100, cps: 1, mult: 1.15 },
-  { id: 'hoop', name: 'Auto Hoop', baseCost: 1500, cps: 5, mult: 1.15 },
-  { id: 'sweeper', name: 'Court Sweeper', baseCost: 15000, cps: 15, mult: 1.16 },
-  { id: 'machine', name: 'Ball Machine', baseCost: 150000, cps: 50, mult: 1.17 },
-  { id: 'coach', name: 'AI Coach', baseCost: 1500000, cps: 200, mult: 1.18 },
-  { id: 'league', name: 'Robo League', baseCost: 2e7, cps: 750, mult: 1.19 },
-  { id: 'planet', name: 'Planet Factory', baseCost: 5e8, cps: 5000, mult: 1.2 },
-  { id: 'galaxy', name: 'Galaxy Arena', baseCost: 5e9, cps: 35000, mult: 1.21 },
-  { id: 'universe', name: 'Universe League', baseCost: 5e10, cps: 250000, mult: 1.22 },
-  { id: 'multiverse', name: 'Multiverse Court', baseCost: 5e11, cps: 2e6, mult: 1.23 },
-  { id: 'omniverse', name: 'Omniverse Tournament', baseCost: 5e12, cps: 1.5e7, mult: 1.24 },
-  { id: 'dimension', name: 'Dimensional Rift', baseCost: 5e13, cps: 1e8, mult: 1.25 },
-  { id: 'reality', name: 'Reality Bender', baseCost: 5e14, cps: 7.5e8, mult: 1.26 },
-  { id: 'simulated', name: 'Simulated Cosmos', baseCost: 5e15, cps: 5e9, mult: 1.27 },
-  { id: 'absolute', name: 'Absolute Existence', baseCost: 5e16, cps: 3.5e10, mult: 1.28 }
+  { id: 'robot', name: 'Basketball Robot', baseCost: 100, cps: 1, mult: 1.15 }, { id: 'hoop', name: 'Auto Hoop', baseCost: 1500, cps: 5, mult: 1.15 },
+  { id: 'sweeper', name: 'Court Sweeper', baseCost: 15000, cps: 15, mult: 1.16 }, { id: 'machine', name: 'Ball Machine', baseCost: 150000, cps: 50, mult: 1.17 },
+  { id: 'coach', name: 'AI Coach', baseCost: 1500000, cps: 200, mult: 1.18 }, { id: 'league', name: 'Robo League', baseCost: 2e7, cps: 750, mult: 1.19 },
+  { id: 'planet', name: 'Planet Factory', baseCost: 5e8, cps: 5000, mult: 1.2 }, { id: 'galaxy', name: 'Galaxy Arena', baseCost: 5e9, cps: 35000, mult: 1.21 },
+  { id: 'universe', name: 'Universe League', baseCost: 5e10, cps: 250000, mult: 1.22 }, { id: 'multiverse', name: 'Multiverse Court', baseCost: 5e11, cps: 2e6, mult: 1.23 }
 ];
-
 const STOCKS = [
-  { sym: 'HOOP', name: 'Hoop Inc.', price: 50, vol: 0.04, trend: 0.001, div: 0 }, { sym: 'COURT', name: 'CourtSide Cap', price: 120, vol: 0.025, trend: 0.0008, div: 0 },
-  { sym: 'NET', name: 'NetWorth Corp', price: 25, vol: 0.07, trend: 0.0015, div: 0 }, { sym: 'SLAM', name: 'SlamDunk Hold', price: 300, vol: 0.03, trend: 0.0005, div: 0.01 },
-  { sym: '3PT', name: 'TripleDouble Tech', price: 75, vol: 0.06, trend: 0.0012, div: 0 }, { sym: 'BNCE', name: 'BounceBack Ind', price: 500, vol: 0.08, trend: -0.0003, div: 0 },
-  { id: 'DUNK', name: 'DunkCo', price: 1000, vol: 0.05, trend: 0.001, div: 0.02 }, { id: 'CRYPT', name: 'CryptoBall', price: 200, vol: 0.15, trend: 0, div: 0 },
-  { id: 'ETF1', name: 'Court Index ETF', price: 5000, vol: 0.02, trend: 0.0004, div: 0.015 }, { id: 'BOND', name: 'Govt Bonds', price: 10000, vol: 0.005, trend: 0.0001, div: 0.03 },
-  { id: 'TECH', name: 'HoloCourt Tech', price: 800, vol: 0.09, trend: 0.0014, div: 0 }, { id: 'SHOE', name: 'ShoeBrand Inc', price: 1500, vol: 0.04, trend: 0.0006, div: 0.01 },
-  { id: 'DRNK', name: 'SportsDrink Co', price: 400, vol: 0.05, trend: 0.0007, div: 0.012 }, { id: 'TV', name: 'SportsNet TV', price: 2500, vol: 0.03, trend: 0.0005, div: 0.018 },
-  { id: 'APPR', name: 'Apparel Brand', price: 600, vol: 0.06, trend: 0.0011, div: 0 }, { id: 'STAD', name: 'Stadium REIT', price: 8000, vol: 0.015, trend: 0.0003, div: 0.025 },
-  { id: 'NVRA', name: 'Neural Vra Inc', price: 3000, vol: 0.12, trend: 0.002, div: 0 }, { id: 'QNTM', name: 'Quantum Balls', price: 12000, vol: 0.10, trend: 0.0015, div: 0 },
-  { id: 'PLSM', name: 'Plasma Courts', price: 15000, vol: 0.11, trend: 0.0018, div: 0.005 }, { id: 'VOID', name: 'Void Holdings', price: 50000, vol: 0.18, trend: -0.0005, div: 0 }
+  { sym: 'HOOP', price: 50, vol: 0.04, trend: 0.001, div: 0 }, { sym: 'COURT', price: 120, vol: 0.025, trend: 0.0008, div: 0 },
+  { sym: 'NET', price: 25, vol: 0.07, trend: 0.0015, div: 0 }, { sym: 'SLAM', price: 300, vol: 0.03, trend: 0.0005, div: 0.01 },
+  { sym: '3PT', price: 75, vol: 0.06, trend: 0.0012, div: 0 }, { sym: 'BNCE', price: 500, vol: 0.08, trend: -0.0003, div: 0 },
+  { sym: 'DUNK', price: 1000, vol: 0.05, trend: 0.001, div: 0.02 }, { sym: 'CRYPT', price: 200, vol: 0.15, trend: 0, div: 0 }
 ];
-
 const SKILLS = [
-  { id: 'crit', name: 'Sharpshooter', desc: '+2% Crit Chance', cost: 2, max: 10, branch: 'Clicker' },
-  { id: 'combo', name: 'Hot Hand', desc: 'Combo timeout +100ms', cost: 3, max: 5, branch: 'Clicker' },
-  { id: 'click_mult', name: 'Power Hit', desc: '+10% Click Power', cost: 5, max: 20, branch: 'Clicker' },
-  { id: 'fever_speed', name: 'Heat Up', desc: '+20% Fever Gain', cost: 5, max: 10, branch: 'Clicker' },
-  { id: 'fever_dur', name: 'Stay Hot', desc: '+1s Fever Duration', cost: 8, max: 10, branch: 'Clicker' },
-  { id: 'cheap', name: 'Frugal Owner', desc: '-5% Upgrade Costs', cost: 5, max: 5, branch: 'Business' },
-  { id: 'cps_mult', name: 'Synergy', desc: '+10% Base CPS', cost: 5, max: 20, branch: 'Business' },
-  { id: 'start_money', name: 'Trust Fund', desc: 'Start w/ $1M after prestige', cost: 15, max: 1, branch: 'Business' },
-  { id: 'dividend', name: 'Insider Trading', desc: '+20% Stock Dividends', cost: 5, max: 10, branch: 'Investor' },
-  { id: 'vol_reduce', name: 'Market Maker', desc: '-10% Stock Volatility', cost: 5, max: 5, branch: 'Investor' },
-  { id: 'trend_boost', name: 'Bull Broker', desc: '+50% Positive Trends', cost: 10, max: 5, branch: 'Investor' },
-  { id: 'loan_int', name: 'Loan Shark', desc: 'No CPS penalty for loans', cost: 20, max: 1, branch: 'Investor' }
+  { id: 'crit', name: 'Sharpshooter', desc: '+2% Crit', cost: 2, max: 10, branch: 'Clicker' }, { id: 'combo', name: 'Hot Hand', desc: 'Combo timeout +100ms', cost: 3, max: 5, branch: 'Clicker' },
+  { id: 'charge', name: 'Heavy Charge', desc: '+50% Charge Power', cost: 5, max: 5, branch: 'Clicker' }, { id: 'cheap', name: 'Frugal Owner', desc: '-5% Upgrade Costs', cost: 5, max: 5, branch: 'Business' },
+  { id: 'cps_mult', name: 'Synergy', desc: '+10% Base CPS', cost: 5, max: 20, branch: 'Business' }, { id: 'dividend', name: 'Insider Trading', desc: '+20% Dividends', cost: 5, max: 10, branch: 'Investor' },
+  { id: 'vol_reduce', name: 'Market Maker', desc: '-10% Volatility', cost: 5, max: 5, branch: 'Investor' }
 ];
-
 const ROSTER = [
   { id: 'pg', name: 'Point Guard', baseCost: 1e4, cps: 50, mult: 1.2 }, { id: 'sg', name: 'Shooting Guard', baseCost: 5e4, cps: 200, mult: 1.2 },
   { id: 'sf', name: 'Small Forward', baseCost: 2.5e5, cps: 1000, mult: 1.2 }, { id: 'pf', name: 'Power Forward', baseCost: 1e6, cps: 5000, mult: 1.2 },
-  { id: 'c', name: 'Center', baseCost: 5e6, cps: 25000, mult: 1.2 }, { id: '6man', name: '6th Man', baseCost: 2.5e7, cps: 100000, mult: 1.2 },
-  { id: 'bench', name: 'Bench Warmer', baseCost: 1e8, cps: 500000, mult: 1.2 }, { id: 'star', name: 'Star Player', baseCost: 5e8, cps: 2.5e6, mult: 1.2 },
-  { id: 'legend', name: 'Living Legend', baseCost: 2.5e9, cps: 1.5e7, mult: 1.2 }, { id: 'goat', name: 'The GOAT', baseCost: 1e10, cps: 1e8, mult: 1.2 }
+  { id: 'c', name: 'Center', baseCost: 5e6, cps: 25000, mult: 1.2 }, { id: '6man', name: '6th Man', baseCost: 2.5e7, cps: 100000, mult: 1.2 }
 ];
-
 const COACHES = [
   { id: 'rook', name: 'Rookie Coach', baseCost: 1e5, mult: 0.01, costMult: 1.5 }, { id: 'shoot', name: 'Shooting Coach', baseCost: 1e6, mult: 0.05, costMult: 1.5 },
-  { id: 'def', name: 'Defensive Coach', baseCost: 1e7, mult: 0.10, costMult: 1.5 }, { id: 'hof', name: 'Hall of Fame Coach', baseCost: 1e8, mult: 0.20, costMult: 1.5 },
-  { id: 'ai', name: 'AI Coach', baseCost: 1e9, mult: 0.50, costMult: 1.5 }, { id: 'legend', name: 'Legendary Coach', baseCost: 1e10, mult: 1.0, costMult: 1.5 },
-  { id: 'god', name: 'God Coach', baseCost: 1e11, mult: 2.5, costMult: 1.5 }
+  { id: 'def', name: 'Defensive Coach', baseCost: 1e7, mult: 0.10, costMult: 1.5 }, { id: 'hof', name: 'Hall of Fame Coach', baseCost: 1e8, mult: 0.20, costMult: 1.5 }
 ];
-
+const EQUIP = [
+  { id: 'shoes', name: 'Jump Shoes', baseCost: 1e5, clickMult: 0.5, mult: 1.5 }, { id: 'jersey', name: 'Pro Jersey', baseCost: 1e6, cpsMult: 0.2, mult: 1.5 },
+  { id: 'ring', name: 'Championship Ring', baseCost: 1e8, allMult: 0.5, mult: 1.5 }
+];
 const GACHA_BALLS = [
   { name: 'Leather', rarity: 'Common', mult: 1.5, color: '#92400e', chance: 40 }, { name: 'Neon', rarity: 'Common', mult: 2, color: '#22d3ee', chance: 25 },
   { name: 'Fire', rarity: 'Uncommon', mult: 3, color: '#ef4444', chance: 15 }, { name: 'Ice', rarity: 'Uncommon', mult: 4, color: '#3b82f6', chance: 8 },
-  { name: 'Plasma', rarity: 'Rare', mult: 7, color: '#a855f7', chance: 5 }, { name: 'Crystal', rarity: 'Rare', mult: 10, color: '#e0f2fe', chance: 3 },
-  { name: 'Galaxy', rarity: 'Epic', mult: 25, color: 'linear-gradient(90deg, #4f46e5, #a855f7)', chance: 1.5 }, { name: 'Void', rarity: 'Epic', mult: 50, color: '#1e1b4b', chance: 1 },
-  { name: 'Gold', rarity: 'Legendary', mult: 100, color: '#fde047', chance: 0.5 }, { name: 'Diamond', rarity: 'Legendary', mult: 250, color: '#bfdbfe', chance: 0.3 },
-  { name: 'Dragon', rarity: 'Mythic', mult: 1000, color: '#dc2626', chance: 0.1 }, { name: 'Pumpkin', rarity: 'Mythic', mult: 2500, color: '#f97316', chance: 0.05 },
-  { name: 'Cosmic', rarity: 'Ultimate', mult: 10000, color: 'linear-gradient(90deg, #f00, #ff0, #0f0, #00f, #f0f)', chance: 0.03 }, { name: 'Pixel', rarity: 'Ultimate', mult: 50000, color: '#22c55e', chance: 0.015 },
-  { name: 'Reality', rarity: 'Absolute', mult: 1000000, color: '#000', chance: 0.005 }
+  { name: 'Galaxy', rarity: 'Epic', mult: 10, color: 'linear-gradient(90deg, #4f46e5, #a855f7)', chance: 5 }, { name: 'Dragon', rarity: 'Mythic', mult: 50, color: '#dc2626', chance: 1.5 },
+  { name: 'Cosmic', rarity: 'Ultimate', mult: 250, color: 'linear-gradient(90deg, #f00, #ff0, #0f0, #00f, #f0f)', chance: 0.5 }
 ];
-
+const PETS = [
+  { id: 'robot', name: 'Robot Dog', cost: 1e7, mult: 0.5 }, { id: 'phoenix', name: 'Phoenix', cost: 1e8, mult: 1.0 }, { id: 'dragon', name: 'Dragon', cost: 1e9, mult: 2.5 }
+];
 const SPONSORS = [
-  { name: 'Shoe Co (2x)', cost: 1e6, mult: 2, duration: 30 }, { name: 'Energy Drink (3x)', cost: 1e7, mult: 3, duration: 30 },
-  { name: 'Sportswear (5x)', cost: 1e8, mult: 5, duration: 30 }, { name: 'Streaming (10x)', cost: 1e9, mult: 10, duration: 30 },
-  { name: 'Insurance (25x)', cost: 1e10, mult: 25, duration: 30 }, { name: 'Tech Giant (100x)', cost: 1e11, mult: 100, duration: 30 }
+  { name: 'Shoe Co (2x)', cost: 1e6, mult: 2, duration: 30 }, { name: 'Energy Drink (3x)', cost: 1e7, mult: 3, duration: 30 }, { name: 'Sportswear (5x)', cost: 1e8, mult: 5, duration: 30 }
 ];
-
 const FRANCHISES = [
-  { id: 'merch', name: 'Merch Store', baseCost: 5e5, cps: 100, mult: 1.2 }, { id: 'tickets', name: 'Ticket Office', baseCost: 1e6, cps: 300, mult: 1.2 },
-  { id: 'tv', name: 'TV Rights', baseCost: 5e6, cps: 1000, mult: 1.3 }, { id: 'stream', name: 'Streaming Platform', baseCost: 2.5e7, cps: 5000, mult: 1.3 },
-  { id: 'shoe', name: 'Shoe Company', baseCost: 5e7, cps: 10000, mult: 1.4 }, { id: 'drink', name: 'Sports Drink Co', baseCost: 2.5e8, cps: 50000, mult: 1.4 },
-  { id: 'factory', name: 'Ball Factory', baseCost: 1e9, cps: 200000, mult: 1.5 }, { id: 'league', name: 'League Ownership', baseCost: 5e9, cps: 1000000, mult: 1.5 }
+  { id: 'merch', name: 'Merch Store', baseCost: 5e5, cps: 100, mult: 1.2 }, { id: 'tv', name: 'TV Rights', baseCost: 5e6, cps: 1000, mult: 1.3 },
+  { id: 'shoe', name: 'Shoe Company', baseCost: 5e7, cps: 10000, mult: 1.4 }, { id: 'league', name: 'League Ownership', baseCost: 5e9, cps: 1000000, mult: 1.5 }
 ];
-
 const LEGACY_UPGRADES = [
-  { id: 'perm_click', name: 'Legacy Grip', desc: '+100% Base Click Power', cost: 5, max: 10 }, { id: 'perm_cps', name: 'Legacy Automation', desc: '+100% Base CPS', cost: 10, max: 10 },
-  { id: 'perm_crit', name: 'Legacy Luck', desc: '+5% Base Crit Chance', cost: 15, max: 5 }, { id: 'perm_combo', name: 'Legacy Combo', desc: 'Start at x5 Combo', cost: 20, max: 5 },
-  { id: 'perm_fever', name: 'Legacy Heat', desc: 'Start Fever at 50%', cost: 25, max: 5 }, { id: 'perm_league', name: 'Legacy Status', desc: 'Start 1 League Higher', cost: 30, max: 5 },
-  { id: 'perm_gacha', name: 'Legacy Luck 2', desc: '+1% Gacha Mythic Chance', cost: 50, max: 5 }, { id: 'perm_money', name: 'Legacy Wealth', desc: '+10% All Money Earned', cost: 75, max: 10 },
-  { id: 'perm_bank', name: 'Legacy Bank', desc: '+5% Bank Interest Rate', cost: 100, max: 5 }, { id: 'perm_god', name: 'Legacy Godhood', desc: 'x10 All Multipliers', cost: 1000, max: 1 }
+  { id: 'perm_click', name: 'Legacy Grip', desc: '+100% Click', cost: 5, max: 10 }, { id: 'perm_cps', name: 'Legacy Automation', desc: '+100% CPS', cost: 10, max: 10 },
+  { id: 'perm_crit', name: 'Legacy Luck', desc: '+5% Crit', cost: 15, max: 5 }, { id: 'perm_god', name: 'Legacy Godhood', desc: 'x10 All Mults', cost: 1000, max: 1 }
 ];
-
 const RESEARCH = [
   { id: 'auto_buy', name: 'Auto-Buy AI', desc: 'Enables Auto-Buy', cost: 50, time: 60 }, { id: 'auto_trade', name: 'Auto-Trade Bot', desc: 'Enables Auto-Trade', cost: 100, time: 120 },
-  { id: 'click_science', name: 'Click Science', desc: 'Click Power x2', cost: 150, time: 300 }, { id: 'quantum_physics', name: 'Quantum Physics', desc: 'CPS x2', cost: 200, time: 600 },
-  { id: 'nanotech', name: 'Nanotech', desc: 'Bank Interest x2', cost: 250, time: 900 }, { id: 'ai_basketball', name: 'AI Basketball', desc: 'Auto-Clicks 5/sec', cost: 300, time: 1200 },
-  { id: 'time_travel', name: 'Time Travel', desc: 'Offline Earnings x5', cost: 400, time: 1800 }, { id: 'time_warp', name: 'Time Warp', desc: '+10% CPS permanently', cost: 500, time: 2400 },
-  { id: 'hyper_tech', name: 'Hyper Tech', desc: 'Upgrade Cost -10%', cost: 750, time: 3600 }, { id: 'singularity', name: 'Singularity', desc: 'Unlock Hidden Stocks', cost: 1000, time: 7200 }
+  { id: 'click_science', name: 'Click Science', desc: 'Click Power x2', cost: 150, time: 300 }, { id: 'quantum_physics', name: 'Quantum Physics', desc: 'CPS x2', cost: 200, time: 600 }
 ];
-
-const LEAGUES = ['High School', 'College', 'G-League', 'International', 'NBA', 'Olympic', 'Streetball', 'Space League', 'Cyber League', 'Mythic League', 'Cosmic League', 'Absolute League'];
-const TITLES = ['The Rookie', 'The Investor', 'The GOAT', 'The Billionaire', 'Cosmic MVP', 'The Absolute'];
+const ARENAS = ['Driveway', 'Local Gym', 'High School', 'College Arena', 'NBA Arena', 'Outdoor Court', 'Rooftop Court', 'Luxury Stadium', 'Floating Space Court', 'Lava Court', 'Neon Court', 'Underwater Court', 'Moon Court', 'Heaven Arena'];
+const TITLES = ['The Rookie', 'The Investor', 'The GOAT', 'The Billionaire', 'Cosmic MVP'];
 
 // Programmatic 300 Achievements
 const ACHIEVEMENTS = [];
@@ -452,29 +427,50 @@ for(let i=1; i<=60; i++) ACHIEVEMENTS.push({id:'prestige'+i, name:'Prestige '+i,
 for(let i=1; i<=59; i++) ACHIEVEMENTS.push({id:'secret'+i, name:'???', desc:'Hidden achievement', check: s=>s.stats.secretsFound >= i});
 
 // ============ STATE ============
-let state = {
-  money: 0, totalEarned: 0, totalClicks: 0, legacy: 0, prestiges: 0, league: 0,
-  combo: 1, lastClick: 0, fever: 0, feverActive: false, momentum: 0,
-  clickUps: {}, autoUps: {}, roster: {}, coaches: {}, skills: {}, legUps: {}, research: {}, franchises: {},
-  stocks: [], marketSent: 1, autoTrade: false, autoBuy: false,
-  ownedBalls: [], activeBall: 0, ownedPets: [],
-  bankBalance: 0, loanBalance: 0, boostMult: 1, boostTime: 0,
+let defaultState = {
+  money: 0, totalEarned: 0, totalClicks: 0, legacy: 0, prestiges: 0, arena: 0,
+  combo: 1, lastClick: 0, fever: 0, feverActive: false, momentum: 0, charge: 0, ultReady: true, ultActive: false,
+  clickUps: {}, autoUps: {}, roster: {}, coaches: {}, skills: {}, equip: {}, legUps: {}, research: {}, franchises: {},
+  stocks: [], marketSent: 1, autoTrade: false, autoBuy: false, shortMode: false,
+  ownedBalls: [], activeBall: 0, ownedPets: [], cards: [],
+  bankBalance: 0, loanBalance: 0, boostMult: 1, boostTime: 0, insured: false, cds: 0,
+  bpXp: 0, bpTier: 0, loginStreak: 0, lastDaily: 0,
+  weather: 'Clear', news: 'Markets are stable.',
   stats: { stockBuys: 0, critClicks: 0, maxCombo: 1, gachaRolls: 0, maxCPS: 0, secretsFound: 0 },
-  achievements: {}, bulkBuy: 1, difficulty: 1, numFormat: 'short'
+  achievements: {}, bulkBuy: 1, numFormat: 'short'
 };
-U_CLICK.forEach(u => state.clickUps[u.id] = 0);
-U_AUTO.forEach(u => state.autoUps[u.id] = 0);
-ROSTER.forEach(r => state.roster[r.id] = 0);
-COACHES.forEach(c => state.coaches[c.id] = 0);
-SKILLS.forEach(s => state.skills[s.id] = 0);
-LEGACY_UPGRADES.forEach(l => state.legUps[l.id] = 0);
-RESEARCH.forEach(r => state.research[r.id] = { done: false, progress: 0 });
-FRANCHISES.forEach(f => state.franchises[f.id] = 0);
-state.stocks = STOCKS.map(s => ({ ...s, shares: 0, avgCost: 0, history: Array(20).fill(s.price) }));
+U_CLICK.forEach(u => defaultState.clickUps[u.id] = 0);
+U_AUTO.forEach(u => defaultState.autoUps[u.id] = 0);
+ROSTER.forEach(r => defaultState.roster[r.id] = 0);
+COACHES.forEach(c => defaultState.coaches[c.id] = 0);
+SKILLS.forEach(s => defaultState.skills[s.id] = 0);
+EQUIP.forEach(e => defaultState.equip[e.id] = 0);
+LEGACY_UPGRADES.forEach(l => defaultState.legUps[l.id] = 0);
+RESEARCH.forEach(r => defaultState.research[r.id] = { done: false, progress: 0 });
+FRANCHISES.forEach(f => defaultState.franchises[f.id] = 0);
+defaultState.stocks = STOCKS.map(s => ({ ...s, shares: 0, avgCost: 0, history: Array(20).fill(s.price), shorted: 0 }));
+
+// Deep merge save file to prevent undefined errors
+let state = JSON.parse(JSON.stringify(defaultState));
+try {
+  const saved = JSON.parse(localStorage.getItem('hoopTycoonUltimate'));
+  if (saved) {
+    for (let key in defaultState) {
+      if (saved[key] !== undefined) state[key] = saved[key];
+    }
+    // Ensure nested objects exist
+    U_CLICK.forEach(u => { if(state.clickUps[u.id] === undefined) state.clickUps[u.id] = 0; });
+    state.stocks.forEach((s, i) => { if(s.shorted === undefined) s.shorted = 0; });
+  }
+} catch(e) { console.error("Save load error", e); }
+
+window.state = state;
 
 // ============ HELPERS ============
 const $ = id => document.getElementById(id);
 const fmt = n => {
+  if (isNaN(n) || n === null) n = 0;
+  if (n < 0) return '-' + fmt(-n);
   if (state.numFormat === 'full') return '$' + Math.floor(n).toLocaleString();
   if (n < 1000) return '$' + Math.floor(n);
   if (n < 1e6) return '$' + (n/1e3).toFixed(2) + 'K';
@@ -484,22 +480,23 @@ const fmt = n => {
   return '$' + (n/1e15).toFixed(2) + 'Q';
 };
 const getCost = (item, level, qty=1) => {
-  let cost = 0;
-  for (let i=0; i<qty; i++) cost += item.baseCost * Math.pow(item.mult, level + i);
-  let discount = 1 - (state.skills.cheap * 0.05) - (state.research.hyper_tech && state.research.hyper_tech.done ? 0.10 : 0);
-  return Math.floor(cost * Math.max(0.1, discount));
+  let baseCost = item.baseCost * Math.pow(item.mult, level);
+  let discount = 1 - (state.skills.cheap * 0.05);
+  if (item.mult === 1) return Math.floor(baseCost * qty * Math.max(0.1, discount));
+  let totalCost = baseCost * (Math.pow(item.mult, qty) - 1) / (item.mult - 1);
+  return Math.floor(totalCost * Math.max(0.1, discount));
 };
 const getMax = (item, level, money) => {
-  let qty = 0; let cost = 0;
-  while (cost + getCost(item, level + qty, 1) <= money) {
-    cost += getCost(item, level + qty, 1);
-    qty++;
-    if (qty > 10000) break;
-  }
-  return Math.max(1, qty);
+  let baseCost = item.baseCost * Math.pow(item.mult, level);
+  let discount = 1 - (state.skills.cheap * 0.05);
+  let effectiveBase = baseCost * Math.max(0.1, discount);
+  if (money < effectiveBase) return 1;
+  if (item.mult === 1) return Math.floor(money / effectiveBase);
+  let r = item.mult;
+  let n = Math.floor(Math.log((money * (r - 1)) / effectiveBase + 1) / Math.log(r));
+  return Math.max(1, n > 10000 ? 10000 : n); // Cap to prevent infinity loops
 };
 
-// ============ TOAST ============
 function toast(msg, type='info') {
   const t = document.createElement('div');
   t.className = 'bg-slate-900 border border-slate-700 text-white px-4 py-2 rounded shadow-lg transition-opacity duration-300';
@@ -519,9 +516,10 @@ function getClickPower() {
   if (state.ownedBalls.length > 0) mult = GACHA_BALLS[state.activeBall] ? GACHA_BALLS[state.activeBall].mult : 1;
   if (state.feverActive) mult *= 2;
   if (state.boostTime > 0) mult *= state.boostMult;
+  if (state.ultActive) mult *= 10;
   mult *= (1 + state.legUps.perm_click);
-  mult *= (1 + (state.skills.click_mult * 0.10));
-  if (state.research.click_science && state.research.click_science.done) mult *= 2;
+  EQUIP.forEach(e => { if(e.clickMult) mult += state.equip[e.id] * e.clickMult; });
+  mult *= (1 + (state.charge * (1 + state.skills.charge * 0.5)));
   return (base * state.combo * mult);
 }
 function getCPS() {
@@ -531,10 +529,13 @@ function getCPS() {
   FRANCHISES.forEach(f => cps += f.cps * state.franchises[f.id]);
   let mult = 1 + (state.legUps.perm_cps * 1) + (state.research.time_warp && state.research.time_warp.done ? 0.1 : 0);
   COACHES.forEach(c => mult += state.coaches[c.id] * c.mult);
-  mult *= (1 + (state.skills.cps_mult * 0.10));
+  PETS.forEach(p => { if(state.ownedPets.includes(p.id)) mult += p.mult; });
+  EQUIP.forEach(e => { if(e.cpsMult) mult += state.equip[e.id] * e.cpsMult; if(e.allMult) mult += state.equip[e.id] * e.allMult; });
   if (state.research.quantum_physics && state.research.quantum_physics.done) mult *= 2;
-  if (state.loanBalance > 0 && !(state.skills.loan_int > 0)) mult *= 0.5; // Loan penalty
-  return cps * mult * (1 + (state.league * 0.5)) * (state.boostTime > 0 ? state.boostMult : 1);
+  if (state.loanBalance > 0) mult *= 0.5;
+  if (state.weather === 'Rain') mult *= 0.9;
+  if (state.weather === 'Heatwave') mult *= 1.2;
+  return cps * mult * (1 + (state.arena * 0.2)) * (state.boostTime > 0 ? state.boostMult : 1);
 }
 
 let lastTick = Date.now();
@@ -548,71 +549,51 @@ function gameLoop() {
   state.totalEarned += cps * dt;
   state.stats.maxCPS = Math.max(state.stats.maxCPS, cps);
 
-  // Bank Interest
-  if (state.bankBalance > 0) {
-    state.bankBalance += state.bankBalance * 0.05 * (dt/60) * (1 + (state.legUps.perm_bank * 0.05));
-  }
+  if (state.bankBalance > 0) state.bankBalance += state.bankBalance * 0.05 * (dt/60);
+  state.stocks.forEach(s => { if (s.div > 0 && s.shares > 0) state.money += s.shares * s.div * dt; });
 
-  // Dividends
-  state.stocks.forEach(s => {
-    if (s.div > 0 && s.shares > 0) {
-      state.money += s.shares * s.div * dt;
-    }
-  });
+  if (now - state.lastClick > 500 + (state.skills.combo * 100) && state.combo > 1) state.combo = 1;
 
-  const comboTimeout = 500 + (state.skills.combo * 100);
-  if (now - state.lastClick > comboTimeout && state.combo > 1) state.combo = 1;
-
-  // Fever logic
   if (!state.feverActive && state.fever >= 100) {
-    state.feverActive = true;
-    state.fever = 100;
-    setTimeout(() => { state.feverActive = false; state.fever = 0; }, 10000 + (state.skills.fever_dur * 1000));
-  } else if (!state.feverActive) {
-    state.fever = Math.max(0, state.fever - (dt * 5));
-  }
+    state.feverActive = true; state.fever = 100;
+    setTimeout(() => { state.feverActive = false; state.fever = 0; }, 10000);
+  } else if (!state.feverActive) state.fever = Math.max(0, state.fever - (dt * 5));
 
   state.momentum = Math.max(0, state.momentum - dt * 10);
   if (state.boostTime > 0) state.boostTime -= dt;
 
-  // Auto-Trade
-  if (state.autoTrade && state.research.auto_trade.done) {
+  if (state.autoTrade && state.research.auto_trade && state.research.auto_trade.done) {
     state.stocks.forEach(s => {
-      if (s.price < s.history[0] * 0.9 && state.money > s.price * 10) {
-        state.money -= s.price * 10; s.shares += 10; s.avgCost = (s.avgCost * s.shares + s.price * 10) / (s.shares + 10);
-      } else if (s.price > s.history[0] * 1.2 && s.shares >= 10) {
-        state.money += s.price * 10; s.shares -= 10;
-      }
+      if (s.price < s.history[0] * 0.9 && state.money > s.price * 10) { state.money -= s.price * 10; s.shares += 10; }
+      else if (s.price > s.history[0] * 1.2 && s.shares >= 10) { state.money += s.price * 10; s.shares -= 10; }
     });
   }
-
-  // AI Auto-Click
-  if (state.research.ai_basketball && state.research.ai_basketball.done) {
-    state.money += getClickPower() * 5 * dt;
-    state.totalEarned += getClickPower() * 5 * dt;
+  if (state.autoBuy && state.research.auto_buy && state.research.auto_buy.done) {
+    for (let u of U_AUTO) { let cost = getCost(u, state.autoUps[u.id], 1); if (state.money >= cost) { state.money -= cost; state.autoUps[u.id]++; break; } }
   }
 
   updateUI();
 }
 
 // ============ CLICKING ============
+let chargeInterval = null;
 function handleClick(e) {
   const isCrit = Math.random() < getCritChance();
   let power = getClickPower();
   if (isCrit) { power *= 5; state.stats.critClicks++; }
 
   state.money += power; state.totalEarned += power; state.totalClicks++;
+  state.bpXp += 1;
 
-  const comboTimeout = 500 + (state.skills.combo * 100);
-  if (Date.now() - state.lastClick < comboTimeout) {
+  if (Date.now() - state.lastClick < 500 + (state.skills.combo * 100)) {
     state.combo = Math.min(50, state.combo + 1);
     state.stats.maxCombo = Math.max(state.stats.maxCombo, state.combo);
     state.momentum = Math.min(100, state.momentum + 5);
   } else { state.combo = 1; }
   state.lastClick = Date.now();
 
-  let feverGain = 2 * (1 + (state.skills.fever_speed * 0.20));
-  if (!state.feverActive) state.fever = Math.min(100, state.fever + feverGain);
+  if (!state.feverActive) state.fever = Math.min(100, state.fever + 2);
+  state.charge = 0; // Reset charge on click
 
   const rect = $('floatLayer').getBoundingClientRect();
   const x = (e.clientX || rect.left + rect.width / 2) - rect.left;
@@ -638,40 +619,106 @@ function handleClick(e) {
     setTimeout(() => p.remove(), 800);
   }
 
-  const nextLeagueCost = 50000 * Math.pow(10, state.league);
-  if (state.totalEarned >= nextLeagueCost && state.league < LEAGUES.length - 1) {
-    state.league++;
-    toast('Promoted to ' + LEAGUES[state.league] + '!', 'success');
-  }
-  checkAchievements();
+  if (state.totalClicks % 10 === 0) checkAchievements();
 }
 
- $('ballContainer').addEventListener('click', handleClick);
+ $('ballContainer').addEventListener('mousedown', () => {
+  chargeInterval = setInterval(() => {
+    state.charge = Math.min(100, state.charge + 5);
+    $('chargeDisplay').textContent = Math.floor(state.charge) + '%';
+  }, 50);
+});
+ $('ballContainer').addEventListener('mouseup', (e) => {
+  clearInterval(chargeInterval);
+  handleClick(e);
+});
+ $('ballContainer').addEventListener('mouseleave', () => clearInterval(chargeInterval));
 
-// Golden Ball Spawner
+// Ultimate Ability
+ $('ultBtn').addEventListener('click', () => {
+  if (state.ultReady) {
+    state.ultActive = true; state.ultReady = false;
+    $('ultBtn').textContent = 'SLAM DUNK (Active!)';
+    $('ultBtn').disabled = true;
+    setTimeout(() => {
+      state.ultActive = false;
+      $('ultBtn').textContent = 'SLAM DUNK (Cooldown)';
+      setTimeout(() => {
+        state.ultReady = true;
+        $('ultBtn').disabled = false;
+        $('ultBtn').textContent = 'SLAM DUNK (Ready)';
+      }, 60000); // 60s cooldown
+    }, 15000); // 15s active
+  }
+});
+
+// Golden Ball & Bonus Zone Spawner
 setInterval(() => {
-  if (Math.random() < 0.1 && !$('goldenBall')) {
+  if (Math.random() < 0.1 && !document.getElementById('goldenBall')) {
     const gb = document.createElement('div');
     gb.id = 'goldenBall'; gb.className = 'golden-ball';
     gb.style.left = (20 + Math.random() * 60) + '%';
     gb.style.top = (20 + Math.random() * 60) + '%';
-    gb.onclick = () => {
-      const bonus = getCPS() * 60 + 1000;
-      state.money += bonus; state.totalEarned += bonus;
-      toast('GOLDEN BALL! +' + fmt(bonus), 'success');
-      gb.remove();
-    };
+    gb.onclick = () => { const bonus = getCPS() * 60 + 1000; state.money += bonus; state.totalEarned += bonus; toast('GOLDEN BALL! +' + fmt(bonus), 'success'); gb.remove(); };
     $('courtArea').appendChild(gb);
-    setTimeout(() => gb.remove(), 5000);
+    setTimeout(() => { if (gb.parentElement) gb.remove(); }, 5000);
+  }
+  if (Math.random() < 0.05 && !document.getElementById('bonusZone')) {
+    const bz = document.createElement('div');
+    bz.id = 'bonusZone'; bz.className = 'bonus-zone';
+    bz.style.left = (20 + Math.random() * 60) + '%';
+    bz.style.top = (20 + Math.random() * 60) + '%';
+    bz.onclick = () => { state.fever = 100; state.money += 50000; toast('BONUS ZONE! Fever Maxed!', 'success'); bz.remove(); };
+    $('courtArea').appendChild(bz);
+    setTimeout(() => { if (bz.parentElement) bz.remove(); }, 8000);
   }
 }, 5000);
 
-// ============ UPGRADES ============
-function renderUpgrades() {
-  const search = $('upgradeSearch').value.toLowerCase();
-  const bulk = state.bulkBuy === 'max' ? 1 : state.bulkBuy;
+// Weather System
+setInterval(() => {
+  const weathers = ['Clear', 'Rain', 'Snow', 'Wind', 'Heatwave', 'Lightning'];
+  state.weather = weathers[Math.floor(Math.random() * weathers.length)];
+  const layer = $('weatherLayer');
+  layer.innerHTML = '';
+  if (state.weather === 'Rain' || state.weather === 'Lightning') {
+    for(let i=0; i<50; i++) { const d = document.createElement('div'); d.className = 'rain-drop'; d.style.left = Math.random()*100+'%'; d.style.animationDuration = (0.2 + Math.random()*0.5)+'s'; layer.appendChild(d); }
+  } else if (state.weather === 'Snow') {
+    for(let i=0; i<30; i++) { const d = document.createElement('div'); d.className = 'snow-flake'; d.style.left = Math.random()*100+'%'; d.style.animationDuration = (1 + Math.random()*2)+'s'; layer.appendChild(d); }
+  }
+  toast('Weather changed: ' + state.weather, 'info');
+}, 60000);
+
+// ============ GLOBAL EVENT DELEGATION ============
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-type]'); if (!btn) return;
+  const type = btn.dataset.type; const id = btn.dataset.id; const qty = parseInt(btn.dataset.qty) || 1;
   
-  $('clickUpgradesList').innerHTML = U_CLICK.filter(u => u.name.toLowerCase().includes(search)).map(u => {
+  if (type === 'click') { const u = U_CLICK.find(x => x.id === id); const cost = getCost(u, state.clickUps[id], qty); if (state.money >= cost) { state.money -= cost; state.clickUps[id] += qty; } }
+  else if (type === 'auto') { const u = U_AUTO.find(x => x.id === id); const cost = getCost(u, state.autoUps[id], qty); if (state.money >= cost) { state.money -= cost; state.autoUps[id] += qty; } }
+  else if (type === 'roster') { const r = ROSTER.find(x => x.id === id); const cost = getCost(r, state.roster[id], 1); if (state.money >= cost) { state.money -= cost; state.roster[id] += 1; } }
+  else if (type === 'coach') { const c = COACHES.find(x => x.id === id); const cost = getCost(c, state.coaches[id], 1); if (state.money >= cost) { state.money -= cost; state.coaches[id] += 1; } }
+  else if (type === 'equip') { const it = EQUIP.find(x => x.id === id); const cost = getCost(it, state.equip[id], 1); if (state.money >= cost) { state.money -= cost; state.equip[id] += 1; } }
+  else if (type === 'franchise') { const f = FRANCHISES.find(x => x.id === id); const cost = getCost(f, state.franchises[id], 1); if (state.money >= cost) { state.money -= cost; state.franchises[id] += 1; } }
+  else if (type === 'skill') { const s = SKILLS.find(x => x.id === id); if (state.legacy >= s.cost && state.skills[id] < s.max) { state.legacy -= s.cost; state.skills[id]++; } }
+  else if (type === 'legacy') { const l = LEGACY_UPGRADES.find(x => x.id === id); if (state.legacy >= l.cost && state.legUps[id] < l.max) { state.legacy -= l.cost; state.legUps[id]++; } }
+  else if (type === 'research') { const r = RESEARCH.find(x => x.id === id); if (state.legacy >= r.cost && !state.research[id].done) { state.legacy -= r.cost; state.research[id].progress = 1; } }
+  else if (type === 'stock') {
+    const i = parseInt(btn.dataset.stock); const s = state.stocks[i]; const act = btn.dataset.action;
+    if (act === 'buy1') { if (state.money >= s.price) { state.money -= s.price; s.shares++; s.avgCost = (s.avgCost*(s.shares-1)+s.price)/s.shares; state.stats.stockBuys++; } }
+    if (act === 'buy10') { const c = s.price*10; if (state.money >= c) { state.money -= c; s.avgCost = (s.avgCost*s.shares+c)/(s.shares+10); s.shares += 10; state.stats.stockBuys++; } }
+    if (act === 'sell1' && s.shares > 0) { state.money += s.price; s.shares--; }
+    if (act === 'sellall' && s.shares > 0) { state.money += s.price * s.shares; s.shares = 0; s.avgCost = 0; }
+    if (state.shortMode) {
+      if (act === 'short1') { state.money += s.price; s.shorted++; }
+      if (act === 'cover1' && s.shorted > 0) { if (state.money >= s.price) { state.money -= s.price; s.shorted--; } else toast('Need money to cover!', 'error'); }
+    }
+  }
+});
+
+// ============ RENDERERS ============
+function renderUpgrades() {
+  const bulk = state.bulkBuy === 'max' ? 1 : state.bulkBuy;
+  $('clickUpgradesList').innerHTML = U_CLICK.map(u => {
     const lvl = state.clickUps[u.id];
     let qty = state.bulkBuy === 'max' ? getMax(u, lvl, state.money) : bulk;
     const cost = getCost(u, lvl, qty);
@@ -681,8 +728,7 @@ function renderUpgrades() {
       <div class="text-xs text-slate-400">${fmt(cost)} | +${u.power*qty}/click</div>
     </button>`;
   }).join('');
-
-  $('autoUpgradesList').innerHTML = U_AUTO.filter(u => u.name.toLowerCase().includes(search)).map(u => {
+  $('autoUpgradesList').innerHTML = U_AUTO.map(u => {
     const lvl = state.autoUps[u.id];
     let qty = state.bulkBuy === 'max' ? getMax(u, lvl, state.money) : bulk;
     const cost = getCost(u, lvl, qty);
@@ -694,115 +740,57 @@ function renderUpgrades() {
   }).join('');
 }
 
-document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-type]'); if (!btn) return;
-  const type = btn.dataset.type; const id = btn.dataset.id; const qty = parseInt(btn.dataset.qty);
-  
-  if (type === 'click') {
-    const u = U_CLICK.find(x => x.id === id); const cost = getCost(u, state.clickUps[id], qty);
-    if (state.money >= cost) { state.money -= cost; state.clickUps[id] += qty; toast('Purchased ' + u.name, 'success'); }
-  } else if (type === 'auto') {
-    const u = U_AUTO.find(x => x.id === id); const cost = getCost(u, state.autoUps[id], qty);
-    if (state.money >= cost) { state.money -= cost; state.autoUps[id] += qty; toast('Purchased ' + u.name, 'success'); }
-  } else if (type === 'roster') {
-    const r = ROSTER.find(x => x.id === id); const cost = getCost(r, state.roster[id], 1);
-    if (state.money >= cost) { state.money -= cost; state.roster[id] += 1; toast('Hired ' + r.name, 'success'); }
-  } else if (type === 'coach') {
-    const c = COACHES.find(x => x.id === id); const cost = getCost(c, state.coaches[id], 1);
-    if (state.money >= cost) { state.money -= cost; state.coaches[id] += 1; toast('Hired ' + c.name, 'success'); }
-  } else if (type === 'franchise') {
-    const f = FRANCHISES.find(x => x.id === id); const cost = getCost(f, state.franchises[id], 1);
-    if (state.money >= cost) { state.money -= cost; state.franchises[id] += 1; toast('Bought ' + f.name, 'success'); }
-  } else if (type === 'skill') {
-    const s = SKILLS.find(x => x.id === id);
-    if (state.legacy >= s.cost && state.skills[id] < s.max) { state.legacy -= s.cost; state.skills[id]++; toast('Learned ' + s.name, 'success'); }
-  } else if (type === 'legacy') {
-    const l = LEGACY_UPGRADES.find(x => x.id === id);
-    if (state.legacy >= l.cost && state.legUps[id] < l.max) { state.legacy -= l.cost; state.legUps[id]++; toast('Purchased ' + l.name, 'success'); }
-  } else if (type === 'research') {
-    const r = RESEARCH.find(x => x.id === id);
-    if (state.legacy >= r.cost && !state.research[id].done) { state.legacy -= r.cost; state.research[id].progress = 1; toast('Research started: ' + r.name, 'success'); }
-  }
-});
-
-document.querySelectorAll('.bulk-btn').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.bulk-btn').forEach(x => x.classList.remove('active', 'btn-affordable'));
-  b.classList.add('active', 'btn-affordable');
-  state.bulkBuy = b.dataset.bulk === 'max' ? 'max' : parseInt(b.dataset.bulk);
-}));
-
-// ============ STOCKS ============
 function renderStocks() {
   $('stocksList').innerHTML = state.stocks.map((s, i) => {
-    const ch = ((s.price - s.history[0]) / s.history[0]) * 100;
+    const ch = s.history[0] > 0 ? ((s.price - s.history[0]) / s.history[0]) * 100 : 0;
     const isUp = ch >= 0;
-    const val = s.shares * s.price;
     return `<div class="p-3 bg-black/30 rounded border border-slate-700">
       <div class="flex justify-between mb-2">
-        <div><div class="font-display text-xl text-orange-400">${s.sym}</div><div class="text-[10px] text-slate-500">${s.name} ${s.div>0?'(Div: '+(s.div*100)+'%)':''}</div></div>
+        <div><div class="font-display text-xl text-orange-400">${s.sym}</div><div class="text-[10px] text-slate-500">${s.shares} owned | ${s.shorted} shorted</div></div>
         <div class="text-right"><div class="text-xl font-bold ${isUp?'text-green-400':'text-red-400'}">$${s.price.toFixed(2)}</div><div class="text-xs ${isUp?'text-green-400':'text-red-400'}">${isUp?'▲':'▼'} ${Math.abs(ch).toFixed(2)}%</div></div>
       </div>
-      <div class="text-xs text-slate-400 mb-2">Hold: ${s.shares} | Val: ${fmt(val)}</div>
       <div class="grid grid-cols-4 gap-1">
-        <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="buy1">Buy 1</button>
-        <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="buy10">Buy 10</button>
+        ${state.shortMode ? `
+          <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="short1">Short 1</button>
+          <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="cover1">Cover 1</button>
+        ` : `
+          <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="buy1">Buy 1</button>
+          <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="buy10">Buy 10</button>
+        `}
         <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="sell1">Sell 1</button>
         <button class="btn p-1 text-xs rounded" data-type="stock" data-stock="${i}" data-action="sellall">Sell All</button>
       </div>
     </div>`;
   }).join('');
 }
-document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-type="stock"]'); if (!btn) return;
-  const i = parseInt(btn.dataset.stock); const s = state.stocks[i];
-  if (btn.dataset.action === 'buy1') { if (state.money >= s.price) { state.money -= s.price; s.shares++; s.avgCost = (s.avgCost*(s.shares-1)+s.price)/s.shares; state.stats.stockBuys++; } }
-  if (btn.dataset.action === 'buy10') { const c = s.price*10; if (state.money >= c) { state.money -= c; s.avgCost = (s.avgCost*s.shares+c)/(s.shares+10); s.shares += 10; state.stats.stockBuys++; } }
-  if (btn.dataset.action === 'sell1' && s.shares > 0) { state.money += s.price; s.shares--; }
-  if (btn.dataset.action === 'sellall' && s.shares > 0) { state.money += s.price * s.shares; s.shares = 0; s.avgCost = 0; }
-});
 
-function updateMarket() {
-  state.stocks.forEach(s => {
-    let trend = s.trend;
-    if (trend > 0 && state.skills.trend_boost > 0) trend *= (1 + (state.skills.trend_boost * 0.5));
-    let vol = s.vol * (1 - (state.skills.vol_reduce * 0.1));
-    s.price = Math.max(1, s.price + (trend * s.price * state.marketSent) + (Math.random()-0.5) * vol * s.price);
-    s.history.push(s.price); if (s.history.length > 20) s.history.shift();
-  });
-  if (Math.random() < 0.1) {
-    state.marketSent = 0.5 + Math.random();
-    if (state.marketSent < 0.7) toast('Market Crash!', 'error');
-    if (state.marketSent > 1.3) toast('Bull Market!', 'success');
-  }
-  const avgCh = state.stocks.reduce((a,s) => a + ((s.price-s.history[0])/s.history[0]), 0) / state.stocks.length;
-  $('marketTrend').textContent = avgCh > 0.02 ? 'BULLISH' : avgCh < -0.02 ? 'BEARISH' : 'VOLATILE';
-  $('marketTrend').className = `font-display text-2xl ${avgCh > 0.02 ? 'text-green-400' : avgCh < -0.02 ? 'text-red-400' : 'text-orange-400'}`;
-}
-setInterval(updateMarket, 3000);
-
-// ============ RPG & TEAM ============
 function renderRPG() {
-  let clickerHtml = '<div class="font-bold text-orange-400 text-sm mb-1">Clicker</div>';
-  let businessHtml = '<div class="font-bold text-orange-400 text-sm mb-1 mt-2">Business</div>';
-  let investorHtml = '<div class="font-bold text-orange-400 text-sm mb-1 mt-2">Investor</div>';
-  
-  SKILLS.forEach(s => {
-    const lvl = state.skills[s.id]; const aff = state.legacy >= s.cost && lvl < s.max;
-    const html = `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''} mb-1" data-type="skill" data-id="${s.id}" ${!aff?'disabled':''}>
-      <div class="flex justify-between"><span class="font-bold text-sm">${s.name}</span><span class="text-xs">${lvl}/${s.max}</span></div>
-      <div class="text-xs text-slate-400">${s.desc} | Cost: ${s.cost} LP</div>
+  $('equipList').innerHTML = EQUIP.map(e => {
+    const lvl = state.equip[e.id]; const cost = getCost(e, lvl, 1); const aff = state.money >= cost;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="equip" data-id="${e.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${e.name}</span><span class="text-xs">Lv ${lvl}</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)}</div>
     </button>`;
-    if (s.branch === 'Clicker') clickerHtml += html;
-    else if (s.branch === 'Business') businessHtml += html;
-    else investorHtml += html;
+  }).join('');
+
+  let html = '';
+  ['Clicker', 'Business', 'Investor'].forEach(branch => {
+    html += `<div class="font-bold text-orange-400 text-sm mt-2">${branch}</div>`;
+    SKILLS.filter(s => s.branch === branch).forEach(s => {
+      const lvl = state.skills[s.id]; const aff = state.legacy >= s.cost && lvl < s.max;
+      html += `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''} mb-1" data-type="skill" data-id="${s.id}" ${!aff?'disabled':''}>
+        <div class="flex justify-between"><span class="font-bold text-sm">${s.name}</span><span class="text-xs">${lvl}/${s.max}</span></div>
+        <div class="text-xs text-slate-400">${s.desc} | ${s.cost} LP</div>
+      </button>`;
+    });
   });
-  $('skillTreeList').innerHTML = clickerHtml + businessHtml + investorHtml;
+  $('skillTreeList').innerHTML = html;
 
   $('rosterList').innerHTML = ROSTER.map(r => {
     const lvl = state.roster[r.id]; const cost = getCost(r, lvl, 1); const aff = state.money >= cost;
     return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="roster" data-id="${r.id}" ${!aff?'disabled':''}>
       <div class="flex justify-between"><span class="font-bold text-sm">${r.name}</span><span class="text-xs">Lv ${lvl}</span></div>
-      <div class="text-xs text-slate-400">${fmt(cost)} | +${r.cps}/sec</div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${r.cps}/s</div>
     </button>`;
   }).join('');
 
@@ -815,18 +803,250 @@ function renderRPG() {
   }).join('');
 }
 
-// ============ COLLECTION ============
- $('gachaBtn').addEventListener('click', () => {
-  const cost = 1e6;
-  if (state.money >= cost) {
-    state.money -= cost; state.stats.gachaRolls++;
-    let roll = Math.random() * 100; let acc = 0; let got = GACHA_BALLS[0];
-    let mythicBonus = state.legUps.perm_gacha * 0.01;
-    for (let b of GACHA_BALLS) {
-      let chance = b.chance;
-      if (b.rarity === 'Mythic' || b.rarity === 'Ultimate') chance += mythicBonus;
-      acc += chance; if (roll <= acc) { got = b; break; }
+function renderCollection() {
+  $('gachaResult').textContent = state.ownedBalls.length > 0 ? `Active: ${GACHA_BALLS[state.activeBall].name}` : '';
+  $('ballCollectionList').innerHTML = state.ownedBalls.length === 0 ? `<div class="col-span-full text-slate-500 text-sm text-center">Roll the gacha!</div>` :
+    state.ownedBalls.map(idx => {
+      const b = GACHA_BALLS[idx]; const isActive = state.activeBall === idx;
+      return `<div class="p-2 rounded border ${isActive?'border-green-500':'border-slate-700'} text-center cursor-pointer" onclick="state.activeBall=${idx}; renderCollection();">
+        <div class="w-10 h-10 rounded-full mx-auto mb-1" style="background: ${b.color}; box-shadow: 0 0 10px ${b.color.includes('gradient')?'#a855f7':b.color}"></div>
+        <div class="text-xs font-bold">${b.name}</div><div class="text-[10px] text-slate-400">x${b.mult} ${isActive?'(Active)':''}</div>
+      </div>`;
+    }).join('');
+  $('petList').innerHTML = PETS.map(p => {
+    const owned = state.ownedPets.includes(p.id);
+    return `<button class="btn p-2 rounded text-xs ${owned?'btn-affordable':''}" ${owned?'disabled':''} onclick="buyPet('${p.id}')">
+      ${p.name}<br>${owned?'Owned':fmt(p.cost)}
+    </button>`;
+  }).join('');
+  $('cardCount').textContent = state.cards.length;
+}
+window.buyPet = (id) => {
+  const p = PETS.find(x => x.id === id);
+  if (state.money >= p.cost && !state.ownedPets.includes(id)) {
+    state.money -= p.cost; state.ownedPets.push(id); toast('Bought ' + p.name, 'success'); renderCollection();
+  }
+};
+
+function renderBusiness() {
+  $('sponsorList').innerHTML = SPONSORS.map((s, i) => `
+    <button class="btn p-2 rounded text-left w-full btn-affordable" onclick="buySponsor(${i})">
+      <div class="font-bold text-sm">${s.name}</div><div class="text-xs text-slate-400">${fmt(s.cost)} | ${s.mult}x for ${s.duration}s</div>
+    </button>`).join('');
+  $('franchiseList').innerHTML = FRANCHISES.map(f => {
+    const lvl = state.franchises[f.id]; const cost = getCost(f, lvl, 1); const aff = state.money >= cost;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="franchise" data-id="${f.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${f.name}</span><span class="text-xs">Lv ${lvl}</span></div>
+      <div class="text-xs text-slate-400">${fmt(cost)} | +${f.cps}/s</div>
+    </button>`;
+  }).join('');
+}
+window.buySponsor = (i) => {
+  const s = SPONSORS[i];
+  if (state.money >= s.cost) { state.money -= s.cost; state.boostMult = s.mult; state.boostTime = s.duration; toast('Sponsorship active!', 'success'); }
+};
+
+function renderHub() {
+  $('loginStreak').textContent = state.loginStreak;
+  $('bpTier').textContent = state.bpTier;
+  $('bpXp').textContent = state.bpXp;
+  $('bpBar').style.width = state.bpXp + '%';
+  $('dailyQuests').innerHTML = `<div class="p-2 bg-black/30 rounded text-sm">Click 100 times (${Math.min(state.totalClicks, 100)}/100)</div>`;
+  $('weeklyQuests').innerHTML = `<div class="p-2 bg-black/30 rounded text-sm">Earn $1M (${fmt(Math.min(state.totalEarned, 1e6))}/$1M)</div>`;
+  $('storyQuests').innerHTML = `<div class="p-2 bg-black/30 rounded text-sm">Reach NBA Arena (${ARENAS[state.arena]})</div><div class="p-2 bg-black/30 rounded text-sm">Buy 1 Franchise</div>`;
+}
+
+function renderPrestige() {
+  $('prestigeGain').textContent = `Gain ${Math.floor(Math.pow(state.totalEarned / 1e9, 0.5))} LP`;
+  $('legacyUpgradesList').innerHTML = LEGACY_UPGRADES.map(l => {
+    const lvl = state.legUps[l.id]; const aff = state.legacy >= l.cost && lvl < l.max;
+    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="legacy" data-id="${l.id}" ${!aff?'disabled':''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${l.name}</span><span class="text-xs">${lvl}/${l.max}</span></div>
+      <div class="text-xs text-slate-400">${l.desc} | ${l.cost} LP</div>
+    </button>`;
+  }).join('');
+  $('researchList').innerHTML = RESEARCH.map(r => {
+    const res = state.research[r.id];
+    let status = res.done ? 'Done' : res.progress > 0 ? `${res.progress}/${r.time}s` : 'Locked';
+    return `<button class="btn p-2 rounded text-left w-full ${state.legacy >= r.cost && !res.done ? 'btn-affordable' : ''}" data-type="research" data-id="${r.id}" ${state.legacy < r.cost || res.done || res.progress > 0 ? 'disabled' : ''}>
+      <div class="flex justify-between"><span class="font-bold text-sm">${r.name}</span><span class="text-xs">${status}</span></div>
+      <div class="text-xs text-slate-400">${r.desc} | ${r.cost} LP</div>
+    </button>`;
+  }).join('');
+}
+
+function renderAchievements() {
+  const unlocked = Object.values(state.achievements).filter(a => a).length;
+  $('achCount').textContent = `${unlocked} / 300`;
+  $('encCount').textContent = Math.floor((unlocked / 300) * 100) + '%';
+  $('achievementsList').innerHTML = ACHIEVEMENTS.map(a => `
+    <div class="p-2 rounded border ${state.achievements[a.id]?'border-green-500 bg-green-900/20':'border-slate-700 bg-black/20'}">
+      <div class="font-bold text-sm ${state.achievements[a.id]?'text-green-400':'text-slate-400'}">${state.achievements[a.id]?'★':'☆'} ${a.name}</div>
+      <div class="text-xs text-slate-500">${a.desc}</div>
+    </div>`).join('');
+  let title = TITLES[0];
+  if (state.prestiges >= 10) title = TITLES[4];
+  else if (state.totalEarned >= 1e9) title = TITLES[3];
+  else if (state.prestiges >= 1) title = TITLES[2];
+  else if (state.stats.stockBuys > 0) title = TITLES[1];
+  $('titleDisplay').textContent = title;
+}
+
+function checkAchievements() {
+  let changed = false;
+  ACHIEVEMENTS.forEach(a => { if (!state.achievements[a.id] && a.check(state)) { state.achievements[a.id] = true; changed = true; } });
+  if (changed) renderAchievements();
+}
+
+// ============ MINIGAMES ============
+let mg1Interval, mg1Pos = 0, mg1Dir = 1;
+function startMg1() {
+  mg1Pos = 0; mg1Dir = 1; clearInterval(mg1Interval);
+  mg1Interval = setInterval(() => {
+    mg1Pos += mg1Dir * 2; if (mg1Pos > 96) mg1Dir = -1; if (mg1Pos < 0) mg1Dir = 1;
+    $('mg1Marker').style.left = mg1Pos + '%';
+  }, 10);
+}
+ $('mg1Btn').addEventListener('click', () => {
+  clearInterval(mg1Interval); let reward = 0; let msg = '';
+  if (mg1Pos > 40 && mg1Pos < 60) { reward = getCPS() * 120 + 5000; msg = 'SWISH! +' + fmt(reward); }
+  else if (mg1Pos > 20 && mg1Pos < 80) { reward = getCPS() * 30 + 1000; msg = 'Good shot! +' + fmt(reward); }
+  else { msg = 'Missed!'; }
+  state.money += reward; state.totalEarned += reward;
+  $('mg1Result').textContent = msg; $('mg1Result').style.color = reward > 1000 ? '#22c55e' : '#ef4444';
+  setTimeout(startMg1, 1500);
+});
+
+let mg2Interval, mg2Count = 0, mg2Start = 0;
+ $('mg2Btn').addEventListener('click', () => {
+  $('mg2Result').textContent = '10s left! Click the ball!'; mg2Count = 0; mg2Start = Date.now(); clearInterval(mg2Interval);
+  mg2Interval = setInterval(() => {
+    $('mg2Result').textContent = Math.floor(10 - (Date.now() - mg2Start)/1000) + 's left! Clicks: ' + mg2Count;
+    if (Date.now() - mg2Start > 10000) {
+      clearInterval(mg2Interval); mg2Interval = null; const reward = mg2Count * 1000;
+      state.money += reward; state.totalEarned += reward;
+      $('mg2Result').textContent = 'Time! ' + mg2Count + ' clicks. Earned $' + reward.toLocaleString();
     }
+  }, 100);
+});
+ $('ballContainer').addEventListener('click', () => { if (mg2Interval) mg2Count++; });
+
+// Memory Game
+let memSeq = [], memIdx = 0, memUser = true;
+ $('mg3Btn').addEventListener('click', () => {
+  memSeq = [Math.floor(Math.random()*4)+1]; memUser = false; playMem();
+});
+function playMem() {
+  let i = 0;
+  let interval = setInterval(() => {
+    if (i >= memSeq.length) { clearInterval(interval); memUser = true; return; }
+    let btn = $('mem' + memSeq[i]);
+    btn.style.opacity = '1'; setTimeout(() => btn.style.opacity = '0.5', 500);
+    i++;
+  }, 800);
+}
+['mem1', 'mem2', 'mem3', 'mem4'].forEach((id, i) => {
+  $(id).addEventListener('click', () => {
+    if (!memUser) return;
+    if (memSeq[memIdx] === i+1) {
+      memIdx++;
+      if (memIdx === memSeq.length) {
+        let reward = memSeq.length * 5000; state.money += reward; state.totalEarned += reward;
+        toast('Memory Win! +$' + reward, 'success');
+        memSeq.push(Math.floor(Math.random()*4)+1); memIdx = 0; memUser = false; playMem();
+      }
+    } else {
+      toast('Memory Fail!', 'error'); memSeq = []; memIdx = 0;
+    }
+  });
+});
+
+// ============ ECONOMY ============
+ $('depositBtn').addEventListener('click', () => { const amt = parseInt($('depositAmt').value) || 0; if (state.money >= amt && amt > 0) { state.money -= amt; state.bankBalance += amt; toast('Deposited ' + fmt(amt), 'success'); } });
+ $('loanBtn').addEventListener('click', () => { const amt = parseInt($('loanAmt').value) || 0; if (amt > 0) { state.money += amt; state.loanBalance += amt; toast('Loan taken: ' + fmt(amt), 'success'); } });
+ $('repayBtn').addEventListener('click', () => { if (state.money >= state.loanBalance) { state.money -= state.loanBalance; state.loanBalance = 0; toast('Loan repaid!', 'success'); } });
+ $('cdBtn').addEventListener('click', () => { if (state.money >= 1e6) { state.money -= 1e6; state.cds++; toast('CD Bought!', 'success'); } });
+ $('insBtn').addEventListener('click', () => { if (state.money >= 1e6) { state.money -= 1e6; state.insured = true; toast('Insured!', 'success'); } });
+ $('boost2x').addEventListener('click', () => { if (state.money >= 1e6) { state.money -= 1e6; state.boostMult = 2; state.boostTime = 60; } });
+ $('boost10x').addEventListener('click', () => { if (state.money >= 1e8) { state.money -= 1e8; state.boostMult = 10; state.boostTime = 60; } });
+ $('boost100x').addEventListener('click', () => { if (state.money >= 1e9) { state.money -= 1e9; state.boostMult = 100; state.boostTime = 60; } });
+
+// ============ EVENT HUB LOGIC ============
+ $('claimDailyBtn').addEventListener('click', () => {
+  const now = Date.now();
+  if (now - state.lastDaily > 86400000) { // 24h
+    state.lastDaily = now; state.loginStreak++;
+    const reward = 100000 * state.loginStreak;
+    state.money += reward; state.totalEarned += reward;
+    toast('Claimed $' + reward.toLocaleString(), 'success');
+  } else { toast('Already claimed today!', 'error'); }
+});
+ $('spinWheelBtn').addEventListener('click', () => {
+  if (state.money >= 1e6) {
+    state.money -= 1e6;
+    const rewards = [0, 100000, 500000, 1000000, 5000000, 0];
+    const res = rewards[Math.floor(Math.random() * rewards.length)];
+    state.money += res; state.totalEarned += res;
+    $('wheelResult').textContent = res > 0 ? 'Won $' + res.toLocaleString() + '!' : 'Won nothing!';
+  }
+});
+ $('claimBpBtn').addEventListener('click', () => {
+  if (state.bpXp >= 100) {
+    state.bpXp -= 100; state.bpTier++;
+    const reward = 1000000 * Math.pow(2, state.bpTier);
+    state.money += reward; state.totalEarned += reward;
+    toast('Tier ' + state.bpTier + '! Reward: $' + reward.toLocaleString(), 'success');
+  }
+});
+
+// ============ PRESTIGE ============
+ $('prestigeBtn').addEventListener('click', () => {
+  const gain = Math.floor(Math.pow(state.totalEarned / 1e9, 0.5));
+  if (gain > 0) {
+    state.legacy += gain; state.prestiges++;
+    state.money = 0; state.totalEarned = 0; state.totalClicks = 0; state.arena = 0;
+    state.combo = 1; state.fever = 0; state.loanBalance = 0;
+    U_CLICK.forEach(u => state.clickUps[u.id] = 0); U_AUTO.forEach(u => state.autoUps[u.id] = 0);
+    ROSTER.forEach(r => state.roster[r.id] = 0); COACHES.forEach(c => state.coaches[c.id] = 0);
+    FRANCHISES.forEach(f => state.franchises[f.id] = 0);
+    state.stocks.forEach(s => { s.shares = 0; s.avgCost = 0; s.shorted = 0; s.price = STOCKS.find(x=>x.sym===s.sym).price; });
+    toast('Prestiged! Gained ' + gain + ' LP', 'success');
+  } else { toast('Need $1B total earned to prestige', 'error'); }
+});
+
+// ============ MARKET LOGIC ============
+ $('shortSellBtn').addEventListener('click', () => {
+  state.shortMode = !state.shortMode;
+  $('shortSellBtn').textContent = 'Short Mode: ' + (state.shortMode ? 'ON' : 'OFF');
+  renderStocks();
+});
+
+function updateMarket() {
+  state.stocks.forEach(s => {
+    s.price = Math.max(1, s.price + (s.trend * s.price * state.marketSent) + (Math.random()-0.5) * s.vol * s.price);
+    s.history.push(s.price); if (s.history.length > 20) s.history.shift();
+  });
+  if (Math.random() < 0.1) {
+    state.marketSent = 0.5 + Math.random();
+    if (state.marketSent < 0.7) { toast('Market Crash!', 'error'); state.news = 'Market Crash!'; }
+    if (state.marketSent > 1.3) { toast('Bull Market!', 'success'); state.news = 'Bull Market!'; }
+  }
+  const newsArr = [`${state.stocks[Math.floor(Math.random()*8)].sym} announces earnings!`, 'Insider rumor confirmed.', 'New stadium built.', 'Economic cycle shifting.'];
+  if(Math.random() < 0.2) state.news = newsArr[Math.floor(Math.random()*newsArr.length)];
+  $('newsFeed').textContent = state.news;
+  
+  const avgCh = state.stocks.reduce((a,s) => a + (s.history[0]>0?((s.price-s.history[0])/s.history[0]):0), 0) / state.stocks.length;
+  $('marketTrend').textContent = avgCh > 0.02 ? 'BULLISH' : avgCh < -0.02 ? 'BEARISH' : 'VOLATILE';
+  $('marketTrend').className = `font-display text-2xl ${avgCh > 0.02 ? 'text-green-400' : avgCh < -0.02 ? 'text-red-400' : 'text-orange-400'}`;
+}
+setInterval(updateMarket, 3000);
+
+// ============ GACHA & CARDS ============
+ $('gachaBtn').addEventListener('click', () => {
+  if (state.money >= 1e6) {
+    state.money -= 1e6; state.stats.gachaRolls++;
+    let roll = Math.random() * 100; let acc = 0; let got = GACHA_BALLS[0];
+    for (let b of GACHA_BALLS) { acc += b.chance; if (roll <= acc) { got = b; break; } }
     const idx = GACHA_BALLS.indexOf(got);
     if (!state.ownedBalls.includes(idx)) state.ownedBalls.push(idx);
     $('gachaResult').textContent = `Got: ${got.name} (${got.rarity})!`;
@@ -835,294 +1055,76 @@ function renderRPG() {
     renderCollection();
   } else { toast('Not enough money!', 'error'); }
 });
-
-function renderCollection() {
-  $('ballCollectionList').innerHTML = state.ownedBalls.map(idx => {
-    const b = GACHA_BALLS[idx]; const isActive = state.activeBall === idx;
-    return `<div class="p-2 rounded border ${isActive?'border-green-500':'border-slate-700'} text-center cursor-pointer" onclick="state.activeBall=${idx}; renderCollection();">
-      <div class="w-10 h-10 rounded-full mx-auto mb-1" style="background: ${b.color}; box-shadow: 0 0 10px ${b.color.includes('gradient')?'#a855f7':b.color}"></div>
-      <div class="text-xs font-bold">${b.name}</div>
-      <div class="text-[10px] text-slate-400">x${b.mult} ${isActive?'(Active)':''}</div>
-    </div>`;
-  }).join('');
-}
-
-// ============ BUSINESS ============
-function renderBusiness() {
-  $('sponsorList').innerHTML = SPONSORS.map((s, i) => `
-    <button class="btn p-2 rounded text-left w-full btn-affordable" onclick="buySponsor(${i})">
-      <div class="font-bold text-sm">${s.name}</div>
-      <div class="text-xs text-slate-400">Cost: ${fmt(s.cost)} | ${s.mult}x for ${s.duration}s</div>
-    </button>`).join('');
-  $('franchiseList').innerHTML = FRANCHISES.map(f => {
-    const lvl = state.franchises[f.id]; const cost = getCost(f, lvl, 1); const aff = state.money >= cost;
-    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="franchise" data-id="${f.id}" ${!aff?'disabled':''}>
-      <div class="flex justify-between"><span class="font-bold text-sm">${f.name}</span><span class="text-xs">Lv ${lvl}</span></div>
-      <div class="text-xs text-slate-400">${fmt(cost)} | +${f.cps}/sec</div>
-    </button>`;
-  }).join('');
-}
-window.buySponsor = (i) => {
-  const s = SPONSORS[i];
-  if (state.money >= s.cost) {
-    state.money -= s.cost; state.boostMult = s.mult; state.boostTime = s.duration;
-    toast('Sponsorship active!', 'success');
-  }
-};
-
-// ============ MISSIONS ============
-function renderMissions() {
-  $('dailyMissions').innerHTML = `
-    <div class="p-2 bg-black/30 rounded text-sm">Click 100 times (${Math.min(state.totalClicks, 100)}/100)</div>
-    <div class="p-2 bg-black/30 rounded text-sm">Earn $10K (${fmt(Math.min(state.totalEarned, 10000))}/$10K)</div>`;
-  $('weeklyMissions').innerHTML = `
-    <div class="p-2 bg-black/30 rounded text-sm">Buy 5 upgrades (${Object.values(state.clickUps).reduce((a,b)=>a+b,0)}/5)</div>
-    <div class="p-2 bg-black/30 rounded text-sm">Reach 1K CPS (${fmt(getCPS())}/1K)</div>`;
-  $('storyQuests').innerHTML = `
-    <div class="p-2 bg-black/30 rounded text-sm">Neighborhood -> High School (Done!)</div>
-    <div class="p-2 bg-black/30 rounded text-sm">Become a Professional (League ${state.league+1}/12)</div>`;
-}
-
-// ============ PRESTIGE ============
-function getPrestigeGain() { return Math.floor(Math.pow(state.totalEarned / 1e9, 0.5) * (1 + state.legUps.perm_god * 9)); }
- $('prestigeBtn').addEventListener('click', () => {
-  const gain = getPrestigeGain();
-  if (gain > 0) {
-    state.legacy += gain; state.prestiges++;
-    state.money = (state.legUps.perm_money > 0 ? 1e6 * state.legUps.perm_money : 0) + (state.skills.start_money > 0 ? 1e6 : 0);
-    state.totalEarned = state.money; state.totalClicks = 0;
-    state.league = state.legUps.perm_league || 0;
-    state.combo = 1 + (state.legUps.perm_combo * 4);
-    state.fever = state.legUps.perm_fever * 50;
-    U_CLICK.forEach(u => state.clickUps[u.id] = 0); U_AUTO.forEach(u => state.autoUps[u.id] = 0);
-    ROSTER.forEach(r => state.roster[r.id] = 0); COACHES.forEach(c => state.coaches[c.id] = 0);
-    FRANCHISES.forEach(f => state.franchises[f.id] = 0);
-    state.stocks.forEach(s => { s.shares = 0; s.avgCost = 0; s.price = STOCKS.find(x=>x.sym===s.sym).price; });
-    toast('Prestiged! Gained ' + gain + ' Legacy Points', 'success');
-  } else { toast('Need $1B total earned to prestige', 'error'); }
-});
-
-function renderPrestige() {
-  $('prestigeGain').textContent = `Gain ${getPrestigeGain()} LP`;
-  $('legacyUpgradesList').innerHTML = LEGACY_UPGRADES.map(l => {
-    const lvl = state.legUps[l.id]; const aff = state.legacy >= l.cost && lvl < l.max;
-    return `<button class="btn p-2 rounded text-left w-full ${aff?'btn-affordable':''}" data-type="legacy" data-id="${l.id}" ${!aff?'disabled':''}>
-      <div class="flex justify-between"><span class="font-bold text-sm">${l.name}</span><span class="text-xs">${lvl}/${l.max}</span></div>
-      <div class="text-xs text-slate-400">${l.desc} | Cost: ${l.cost} LP</div>
-    </button>`;
-  }).join('');
-  $('researchList').innerHTML = RESEARCH.map(r => {
-    const res = state.research[r.id];
-    let status = res.done ? 'Done' : res.progress > 0 ? `${res.progress}/${r.time}s` : 'Locked';
-    return `<button class="btn p-2 rounded text-left w-full ${state.legacy >= r.cost && !res.done ? 'btn-affordable' : ''}" data-type="research" data-id="${r.id}" ${state.legacy < r.cost || res.done || res.progress > 0 ? 'disabled' : ''}>
-      <div class="flex justify-between"><span class="font-bold text-sm">${r.name}</span><span class="text-xs">${status}</span></div>
-      <div class="text-xs text-slate-400">${r.desc} | Cost: ${r.cost} LP</div>
-    </button>`;
-  }).join('');
-}
-
-setInterval(() => {
-  RESEARCH.forEach(r => {
-    if (!state.research[r.id].done && state.research[r.id].progress > 0) {
-      state.research[r.id].progress++;
-      if (state.research[r.id].progress >= r.time) {
-        state.research[r.id].done = true;
-        toast('Research complete: ' + r.name, 'success');
-      }
-    }
-  });
-}, 1000);
-
-// ============ MINIGAME ============
-let mgInterval, mgPos = 0, mgDir = 1;
-function startMinigame() {
-  mgPos = 0; mgDir = 1; clearInterval(mgInterval);
-  mgInterval = setInterval(() => {
-    mgPos += mgDir * 2;
-    if (mgPos > 96) mgDir = -1; if (mgPos < 0) mgDir = 1;
-    $('minigameMarker').style.left = mgPos + '%';
-  }, 10);
-}
- $('minigameStopBtn').addEventListener('click', () => {
-  clearInterval(mgInterval);
-  let reward = 0; let msg = '';
-  if (mgPos > 40 && mgPos < 60) { reward = getCPS() * 120 + 5000; msg = 'SWISH! +' + fmt(reward); }
-  else if (mgPos > 20 && mgPos < 80) { reward = getCPS() * 30 + 1000; msg = 'Good shot! +' + fmt(reward); }
-  else { msg = 'Missed!'; }
-  state.money += reward; state.totalEarned += reward;
-  $('minigameResult').textContent = msg;
-  $('minigameResult').style.color = reward > 1000 ? '#22c55e' : '#ef4444';
-  setTimeout(startMinigame, 1500);
-});
-
-let tpInterval, tpCount = 0, tpStart = 0;
- $('threePointBtn').addEventListener('click', () => {
-  $('threePointResult').textContent = '10s left! Click the ball!';
-  tpCount = 0; tpStart = Date.now();
-  clearInterval(tpInterval);
-  tpInterval = setInterval(() => {
-    $('threePointResult').textContent = Math.floor(10 - (Date.now() - tpStart)/1000) + 's left! Clicks: ' + tpCount;
-    if (Date.now() - tpStart > 10000) {
-      clearInterval(tpInterval);
-      const reward = tpCount * 1000;
-      state.money += reward; state.totalEarned += reward;
-      $('threePointResult').textContent = 'Time! ' + tpCount + ' clicks. Earned $' + reward.toLocaleString();
-    }
-  }, 100);
-});
- $('ballContainer').addEventListener('click', () => { if (tpInterval) tpCount++; });
-
-let dunkTimeout, dunkStart = 0, dunkActive = false;
- $('dunkStartBtn').addEventListener('click', () => {
-  $('dunkArea').className = 'w-full h-24 bg-red-800 rounded mb-4 flex items-center justify-center text-white font-bold';
-  $('dunkArea').textContent = 'WAIT...';
-  $('dunkResult').textContent = '';
-  dunkActive = false;
-  clearTimeout(dunkTimeout);
-  dunkTimeout = setTimeout(() => {
-    $('dunkArea').className = 'w-full h-24 bg-green-600 rounded mb-4 flex items-center justify-center text-white font-bold animate-pulse';
-    $('dunkArea').textContent = 'DUNK NOW!';
-    dunkStart = Date.now();
-    dunkActive = true;
-  }, 1000 + Math.random() * 3000);
-});
- $('dunkArea').addEventListener('click', () => {
-  if (dunkActive) {
-    const time = Date.now() - dunkStart;
-    let reward = Math.max(1000, 5000 - time * 10);
-    state.money += reward; state.totalEarned += reward;
-    $('dunkResult').textContent = `Reacted in ${time}ms! +${fmt(reward)}`;
-    $('dunkResult').style.color = '#22c55e';
-    dunkActive = false;
-    $('dunkArea').className = 'w-full h-24 bg-slate-800 rounded mb-4 flex items-center justify-center text-slate-500';
-    $('dunkArea').textContent = 'Wait for GREEN...';
-  } else if ($('dunkArea').classList.contains('bg-red-800')) {
-    $('dunkResult').textContent = 'Too early!';
-    $('dunkResult').style.color = '#ef4444';
-    clearTimeout(dunkTimeout);
-    $('dunkArea').className = 'w-full h-24 bg-slate-800 rounded mb-4 flex items-center justify-center text-slate-500';
-    $('dunkArea').textContent = 'Wait for GREEN...';
+ $('buyCardBtn').addEventListener('click', () => {
+  if (state.money >= 1e7) {
+    state.money -= 1e7;
+    if (state.cards.length < 10) {
+      state.cards.push(Math.floor(Math.random() * 100));
+      toast('Got a card!', 'success');
+    } else { toast('Card album full!', 'error'); }
+    renderCollection();
   }
 });
-
-// ============ ECONOMY ============
- $('depositBtn').addEventListener('click', () => {
-  const amt = parseInt($('depositAmt').value) || 0;
-  if (state.money >= amt && amt > 0) { state.money -= amt; state.bankBalance += amt; toast('Deposited ' + fmt(amt), 'success'); }
-});
- $('loanBtn').addEventListener('click', () => {
-  const amt = parseInt($('loanAmt').value) || 0;
-  if (amt > 0) { state.money += amt; state.loanBalance += amt; toast('Loan taken: ' + fmt(amt), 'success'); }
-});
- $('repayBtn').addEventListener('click', () => {
-  if (state.money >= state.loanBalance) { state.money -= state.loanBalance; state.loanBalance = 0; toast('Loan repaid!', 'success'); }
-});
-const boostBtn = (id, cost, mult) => {
-  $(id).addEventListener('click', () => {
-    if (state.money >= cost) { state.money -= cost; state.boostMult = mult; state.boostTime = 60; toast(`${mult}x Boost Active!`, 'success'); }
-  });
-};
-boostBtn('boost2x', 1e6, 2); boostBtn('boost5x', 1e7, 5); boostBtn('boost10x', 1e8, 10);
-boostBtn('boost100x', 1e9, 100); boostBtn('boost1000x', 1e12, 1000);
-
-// ============ ACHIEVEMENTS ============
-function checkAchievements() {
-  let changed = false;
-  ACHIEVEMENTS.forEach(a => {
-    if (!state.achievements[a.id] && a.check(state)) { state.achievements[a.id] = true; changed = true; }
-  });
-  if (changed) renderAchievements();
-}
-function renderAchievements() {
-  const unlocked = Object.values(state.achievements).filter(a => a).length;
-  $('achCount').textContent = `${unlocked} / 300`;
-  $('achievementsList').innerHTML = ACHIEVEMENTS.map(a => `
-    <div class="p-2 rounded border ${state.achievements[a.id]?'border-green-500 bg-green-900/20':'border-slate-700 bg-black/20'}">
-      <div class="font-bold text-sm ${state.achievements[a.id]?'text-green-400':'text-slate-400'}">${state.achievements[a.id]?'★':'☆'} ${a.name}</div>
-      <div class="text-xs text-slate-500">${a.desc}</div>
-    </div>`).join('');
-  
-  let title = TITLES[0];
-  if (state.prestiges >= 10) title = TITLES[5];
-  else if (state.totalEarned >= 1e12) title = TITLES[4];
-  else if (state.totalEarned >= 1e9) title = TITLES[3];
-  else if (state.prestiges >= 1) title = TITLES[2];
-  else if (state.stats.stockBuys > 0) title = TITLES[1];
-  $('titleDisplay').textContent = title;
-}
 
 // ============ SETTINGS ============
  $('highContrast').addEventListener('change', e => document.body.classList.toggle('high-contrast', e.target.checked));
  $('reducedMotion').addEventListener('change', e => document.body.classList.toggle('reduced-motion', e.target.checked));
- $('themeSelect').addEventListener('change', e => {
-  document.body.classList.remove('theme-blue', 'theme-green', 'theme-purple');
-  if (e.target.value) document.body.classList.add(e.target.value);
-});
- $('numFormat').addEventListener('change', e => state.numFormat = e.target.value);
- $('exportSave').addEventListener('click', () => {
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-  const dl = document.createElement('a'); dl.href = dataStr; dl.download = 'hoop_tycoon_save.json'; dl.click();
-});
- $('importSave').addEventListener('click', () => {
-  const inp = document.createElement('input'); inp.type = 'file';
-  inp.onchange = e => {
-    const file = e.target.files[0]; const reader = new FileReader();
-    reader.onload = ev => { try { state = JSON.parse(ev.target.result); toast('Save loaded!', 'success'); } catch(e) { toast('Invalid save', 'error'); } };
-    reader.readAsText(file);
-  };
-  inp.click();
-});
+ $('themeSelect').addEventListener('change', e => { document.body.classList.remove('theme-blue', 'theme-green', 'theme-purple'); if (e.target.value) document.body.classList.add(e.target.value); });
+ $('exportSave').addEventListener('click', () => { const dl = document.createElement('a'); dl.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state)); dl.download = 'save.json'; dl.click(); });
+ $('importSave').addEventListener('click', () => { const inp = document.createElement('input'); inp.type='file'; inp.onchange = e => { const r = new FileReader(); r.onload = ev => { try { state = JSON.parse(ev.target.result); toast('Loaded!', 'success'); } catch(e) { toast('Error', 'error'); } }; r.readAsText(e.target.files[0]); }; inp.click(); });
  $('hardReset').addEventListener('click', () => { localStorage.clear(); location.reload(); });
+document.querySelectorAll('.bulk-btn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.bulk-btn').forEach(x => x.classList.remove('btn-affordable')); b.classList.add('btn-affordable'); state.bulkBuy = b.dataset.bulk === 'max' ? 'max' : parseInt(b.dataset.bulk); }));
+ $('autoBuyToggle')?.addEventListener('change', e => state.autoBuy = e.target.checked);
 
 // ============ UI UPDATE ============
 function updateUI() {
   $('moneyDisplay').textContent = fmt(state.money);
   $('cpsDisplay').textContent = fmt(getCPS());
   $('legacyDisplay').textContent = state.legacy;
-  $('leagueDisplay').textContent = LEAGUES[state.league];
+  $('arenaDisplay').textContent = ARENAS[state.arena];
   $('clickPowerDisplay').textContent = fmt(getClickPower());
   $('comboDisplay').textContent = 'x' + state.combo;
   $('feverBar').style.width = state.fever + '%';
-  $('feverDisplay').textContent = state.feverActive ? 'ACTIVE!' : 'INACTIVE';
-  $('feverDisplay').style.color = state.feverActive ? '#22c55e' : '#ef4444';
-  $('critDisplay').textContent = `${Math.round(getCritChance()*100)}% / x5`;
-  $('momentumDisplay').textContent = Math.floor(state.momentum) + '%';
-  $('portfolioValue').textContent = fmt(state.stocks.reduce((a,s) => a + s.shares*s.price, 0));
+  $('feverDisplay').textContent = Math.floor(state.fever) + '%';
+  $('critDisplay').textContent = `${Math.round(getCritChance()*100)}%`;
+  $('chargeDisplay').textContent = Math.floor(state.charge) + '%';
   $('bankBalance').textContent = fmt(state.bankBalance);
   $('loanBalance').textContent = fmt(state.loanBalance);
+  $('cdCount').textContent = state.cds;
+  $('insStatus').textContent = state.insured ? 'Yes' : 'No';
+  $('bpBar').style.width = state.bpXp + '%';
+
+  const nextArenaCost = 50000 * Math.pow(10, state.arena);
+  if (state.totalEarned >= nextArenaCost && state.arena < ARENAS.length - 1) {
+    state.arena++; toast('Unlocked: ' + ARENAS[state.arena] + '!', 'success');
+  }
+  if (state.bpXp >= 100 && state.bpTier < 100) { state.bpTier++; state.bpXp -= 100; toast('BP Tier Up! Claim reward.', 'success'); }
 }
 
-// ============ TABS ============
+// ============ TABS & INIT ============
 document.querySelectorAll('.tab-btn').forEach(b => {
   b.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
     $(b.dataset.tab + '-tab').classList.remove('hidden');
-    
     if (b.dataset.tab === 'upgrades') renderUpgrades();
     if (b.dataset.tab === 'market') renderStocks();
     if (b.dataset.tab === 'rpg') renderRPG();
     if (b.dataset.tab === 'collection') renderCollection();
     if (b.dataset.tab === 'business') renderBusiness();
-    if (b.dataset.tab === 'missions') renderMissions();
+    if (b.dataset.tab === 'hub') renderHub();
     if (b.dataset.tab === 'prestige') renderPrestige();
     if (b.dataset.tab === 'achievements') renderAchievements();
   });
 });
 
-// ============ INIT ============
 setInterval(gameLoop, 100);
-startMinigame();
+setInterval(() => { localStorage.setItem('hoopTycoonUltimate', JSON.stringify(state)); }, 5000); // Autosave
+startMg1();
 updateUI();
-renderUpgrades();
-renderRPG();
-renderCollection();
-renderBusiness();
-renderMissions();
-renderPrestige();
-renderAchievements();
-toast('Welcome to Hoop Tycoon: Maximum Depth!', 'success');
+renderUpgrades(); renderRPG(); renderCollection(); renderBusiness(); renderHub(); renderPrestige(); renderAchievements();
+toast('Welcome to Hoop Tycoon: Ultimate!', 'success');
 </script>
 </body>
 </html>
